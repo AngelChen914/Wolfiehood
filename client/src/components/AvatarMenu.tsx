@@ -9,10 +9,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useSession, useUser } from '@/context/SessionContext';
 import Avatar from './Avatar';
+import GuestAvatar from './GuestAvatar';
 
 export default function AvatarMenu() {
-    const user = useUser();
-    const { logout } = useSession();
+    const { user, logout } = useSession();
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -39,7 +39,7 @@ export default function AvatarMenu() {
             <button
                 id="account-menu-button"
                 type="button"
-                aria-label={`Account menu for ${user.email}`}
+                aria-label={user ? `Account menu for ${user.email}`:'Account menu'}
                 aria-haspopup="menu"
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen((open) => !open)}
@@ -47,28 +47,43 @@ export default function AvatarMenu() {
                            transition-[border-color] duration-150 hover:border-sbu-white
                            focus-visible:outline-[0.1875rem] focus-visible:outline-offset-2
                            focus-visible:outline-sbu-white">
-                <Avatar user={user} size={2.5} />
+                {user ? <Avatar user={user} size={2.5} /> : <GuestAvatar />}
             </button>
 
             {isOpen && (
                 <div id="account-menu" role="menu" aria-label="Account"
                      className="absolute top-[calc(100%+0.5rem)] right-0 z-50 w-64 overflow-hidden
                                 rounded-card bg-sbu-white text-grey-900 shadow-modal">
-                    <div className="flex items-center gap-3 border-b border-grey-200 px-4 py-3">
-                        <Avatar user={user} size={2.25} />
-                        <span id="account-menu-email" className="min-w-0 truncate text-[0.9375rem]">
-                            {user.email}
-                        </span>
-                    </div>
-                    <Link to="/account" role="menuitem" onClick={() => setIsOpen(false)}
-                          className={MENU_ITEM}>
-                        Account Settings
-                    </Link>
-                    <button type="button" role="menuitem" id="logout-button"
-                            onClick={() => { setIsOpen(false); void logout(); }}
-                            className={`${MENU_ITEM} w-full text-left`}>
-                        Log Out
-                    </button>
+                    {user ? (
+                        <>
+                            <div className="flex items-center gap-3 border-b border-grey-200 px-4 py-3">
+                                <Avatar user={user} size={2.25} />
+                                <span id="account-menu-email" className="min-w-0 truncate text-[0.9375rem]">
+                                    {user.email}
+                                </span>
+                            </div>
+                            <Link to="/account" role="menuitem" onClick={() => setIsOpen(false)}
+                                className={MENU_ITEM}>
+                                Account Settings
+                            </Link>
+                            <button type="button" role="menuitem" id="logout-button"
+                                    onClick={() => { setIsOpen(false); void logout(); }}
+                                    className={`${MENU_ITEM} w-full text-left`}>
+                                Log Out
+                            </button>
+                        </>
+                    ): (
+                        <>
+                            <Link to="/login" role="menuitem" onClick={() =>setIsOpen(false)}
+                                className={MENU_ITEM}>
+                                Log In
+                            </Link>
+                            <Link to="/register" role="menuitem" onClick={() =>setIsOpen(false)}
+                                className={MENU_ITEM}>
+                                Create Account
+                            </Link>
+                        </>
+                    )}
                 </div>
             )}
         </div>

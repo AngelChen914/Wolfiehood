@@ -11,18 +11,19 @@
  * JavaScript running in their own browser, so what actually keeps lists
  * private is the server: authenticate.ts, and owner_id on every query.
  */
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { useSession } from '@/context/SessionContext';
 import AppHeader from '@/components/AppHeader';
 
 export default function AppLayout() {
     const { user } = useSession();
+    const locate = useLocation();
 
     // the server has not answered yet
     if (user === undefined) {
         return <p className="m-auto pt-[40vh] text-center text-[1.0625rem] text-grey-500">Loading…</p>;
     }
-    if (user === null) return <Navigate to="/" replace />;
+    if (user === null) return <Navigate to="/login" replace state={{from:locate}}/>;
 
     return (
         <div id="app" className="flex h-screen flex-col">
