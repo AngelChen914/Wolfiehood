@@ -6,7 +6,7 @@ import AccountContainer from '@/containers/AccountContainer';
 export default function AccountPage() {
     return (
         <>
-            <title>Account Settings · Wolfie Lists</title>
+            <title>Account Settings · Wolfiehood</title>
             <AccountContainer />
         </>
     );

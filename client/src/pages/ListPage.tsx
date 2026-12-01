@@ -19,7 +19,7 @@ export default function ListPage() {
     // the key gives every list its own editor, and so its own undo history
     return (
         <>
-            <title>Editing a List · Wolfie Lists</title>
+            <title>Editing a List · Wolfiehood</title>
             <ListEditorContainer key={id} listId={id} isNew={searchParams.has('new')} />
         </>
     );
