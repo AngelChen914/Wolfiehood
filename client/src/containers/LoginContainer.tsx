@@ -5,7 +5,7 @@
  * session learns who is logged in, and the user goes on to their lists.
  */
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useLocation } from 'react-router';
 import * as api from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
 import Form from '@/components/Form';
@@ -15,6 +15,9 @@ export default function LoginContainer() {
     const { setUser } = useSession();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const locate = useLocation();
+    const source = (locate.state as {from?: {pathname?: string; search?: string}} | null)?.from;
+    const dest = source ? source.pathname + (source.search ?? '') : '/portfolio'; 
 
     async function logIn() {
         if (email.trim() === '' || password === '') {
@@ -22,7 +25,7 @@ export default function LoginContainer() {
         }
         setUser(await api.login(email, password));
         // replace, so Back does not return to the login form
-        navigate('/lists', { replace: true });
+        navigate(dest, { replace: true });
     }
 
     return (
@@ -37,7 +40,7 @@ export default function LoginContainer() {
                 <Form.Submit pendingLabel="Logging In…">Log In</Form.Submit>
             </Form>
             <p className="m-0 text-center text-[0.9375rem] text-grey-700">
-                New to Wolfie Lists? <Link to="/register" className="font-semibold text-sbu-red">Create an account</Link>
+                New to Wolfie hood? <Link to="/register" className="font-semibold text-sbu-red">Create an account</Link>
             </p>
         </>
     );

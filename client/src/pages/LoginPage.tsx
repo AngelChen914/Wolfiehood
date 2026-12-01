@@ -9,7 +9,7 @@ import LoginContainer from '@/containers/LoginContainer';
 export default function LoginPage() {
     return (
         <AuthCard label="Log in">
-            <title>Log In · Wolfie Lists</title>
+            <title>Log In · Wolfiehood</title>
             <LoginContainer />
         </AuthCard>
     );

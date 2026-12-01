@@ -6,7 +6,7 @@ import ListsContainer from '@/containers/ListsContainer';
 export default function ListsPage() {
     return (
         <>
-            <title>Your Lists · Wolfie Lists</title>
+            <title>Your Lists · Wolfiehood</title>
             <ListsContainer />
         </>
     );
