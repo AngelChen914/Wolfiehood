@@ -13,7 +13,7 @@
  * so these relative URLs work unchanged, and the browser sends the login
  * cookie along with each one by itself.
  */
-import type { ErrorBody, ListDTO, ListMetadata, UserDTO } from '@wolfie-lists/shared';
+import type { ErrorBody, ListDTO, ListMetadata, StockPage, UserDTO, MarketOverview } from '@wolfie-lists/shared';
 
 /** thrown for anything that goes wrong talking to the server */
 export class ApiError extends Error {
@@ -112,3 +112,9 @@ export const saveList = ({ id, name, items }: ListDTO) =>
 export const duplicateList = (id: string) => request<ListMetadata>('POST', `/api/lists/${id}/duplicate`);
 
 export const deleteList = (id: string) => request<null>('DELETE', `/api/lists/${id}`);
+
+// markets
+
+export const getStocks = (queryString: string) => request<StockPage>('GET', `/api/stocks?${queryString}`);
+export const getSectors = () => request <string[]>('GET','/api/sectors');
+export const getOverview = () => request<MarketOverview>('GET', '/api/overview');

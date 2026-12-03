@@ -10,11 +10,12 @@ import AvatarMenu from './AvatarMenu';
 import { useSession } from '@/context/SessionContext';
 
 const SCREENS = [
-    {to: '/market', label:'Markets'},
+    {to: '/markets', label:'Markets'},
     {to: '/trending', label:'Trending'},
     {to: '/lists', label:'Lists'},
     {to: '/investors', label:'Investors'},
 ]
+
 export default function AppHeader() {
     const { user } = useSession();
     const links = user ? [...SCREENS, {to:'/portfolio', label: 'Portfolio'}] : SCREENS;

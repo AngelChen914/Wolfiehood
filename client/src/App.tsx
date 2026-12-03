@@ -35,6 +35,8 @@ import ListsPage from '@/pages/ListsPage';
 import ListPage from '@/pages/ListPage';
 import AccountPage from '@/pages/AccountPage';
 import NotFoundPage from '@/pages/NotFoundPage';
+import GuestLayout from '@/layouts/GuestLayout';
+import MarketsPage from '@/pages/MarketsPage';
 
 export default function App() {
     return (
@@ -50,6 +52,13 @@ export default function App() {
                         <Route path="lists" element={<ListsPage />} />
                         <Route path="lists/:id" element={<ListPage />} />
                         <Route path="account" element={<AccountPage />} />
+                    </Route>
+                    <Route element={<GuestLayout />}>
+                        <Route path="markets" element={<MarketsPage />} />
+                        {/* <Route path="stocks/:symbol" element={<StockPage />} />
+                        <Route path="trending" element={<TrendingPage />} />
+                        <Route path="investors" element={<InvestorsPage />} />
+                        <Route path="investors/:id" element={<InvestorPage />} /> */}
                     </Route>
                     <Route path="*" element={<NotFoundPage />} />
                 </Routes>
