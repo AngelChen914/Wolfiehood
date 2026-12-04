@@ -51,7 +51,7 @@ export async function searchStocks(req: Request, res: Response, next: NextFuncti
             where.push(clause.replace('?', `$${values.length}`));
         };
 
-        const q = text(req.query.q).slice(0, 100);
+        const q = text(req.query.query).slice(0, 100);
         if (q !== '') {
             const pattern = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
             values.push(pattern);
