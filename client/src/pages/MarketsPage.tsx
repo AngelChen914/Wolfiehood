@@ -1,5 +1,5 @@
 import MarketsContainer from '@/containers/MarketsContainer';
-import OverviewContainer from '@/containers/overviewContainer';
+import OverviewContainer from '@/containers/OverviewContainer';
 
 export default function MarketsPage() {
     return (
