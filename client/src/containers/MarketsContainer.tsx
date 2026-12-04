@@ -84,7 +84,7 @@ export default function MarketsContainer() {
                 </label>
             </div>
 
-            <form onSubmit={search} className="flex flex-wrap items-center gap-2">
+            <form onSubmit={search} className="flex items-center gap-2 pt-3 pb-3">
                 <input placeholder="Symbol or name" value={draft.query}
                        onChange={(e) => set('query', e.target.value)} className={`${FIELD_CONTROL} w-50 py-1 text-[0.9rem]`} />
                 <select className={select} value={draft.index} onChange={(e) => set('index', e.target.value)}>
@@ -106,10 +106,10 @@ export default function MarketsContainer() {
                        onChange={(e) => set('minPrice', e.target.value)} className={`${FIELD_CONTROL} w-25 py-1 text-[0.8rem]`} />
                 <input placeholder="Max $" inputMode="decimal" value={draft.maxPrice}
                        onChange={(e) => set('maxPrice', e.target.value)} className={`${FIELD_CONTROL} w-25 py-1 text-[0.8rem]`} />
-                <button type="submit" className="rounded-control bg-sbu-red px-5 py-1 text-[0.8rem] font-semibold text-sbu-white hover:bg-sbu-red-dark">
+                <button type="submit" className="rounded-control bg-sbu-red px-5 py-2 text-[0.8rem] font-semibold text-sbu-white hover:bg-sbu-red-dark">
                     Search
                 </button>
-                <button type="button" onClick={clear} className="rounded-control border border-grey-500 bg-sbu-white px-5 py-1 text-[0.8rem] font-semibold hover:bg-grey-100">
+                <button type="button" onClick={clear} className="rounded-control border border-grey-500 bg-sbu-white px-5 py-2 text-[0.8rem] font-semibold hover:bg-grey-100">
                     Clear
                 </button>
             </form>

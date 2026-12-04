@@ -22,9 +22,7 @@ export default function PublicLayout() {
         <div className="flex h-screen flex-col">
             <AppHeader></AppHeader>
         
-            <main className="card-scroll flex h-screen flex-col items-center overflow-y-auto
-                            bg-[radial-gradient(ellipse_at_top,var(--color-sbu-red-light),var(--color-sbu-red-dark)_70%)]
-                            px-4 py-10">
+            <main className="card-scroll flex h-screen flex-col items-center overflow-y-auto bg-grey-100 px-4 py-10">
                 <div className="my-auto flex w-full flex-col items-center">
                     {/* nothing until the server has said who is logged in, so a
                         logged in user never sees the splash screen flash past */}

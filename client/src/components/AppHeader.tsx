@@ -22,7 +22,7 @@ export default function AppHeader() {
     return (
         <header className="relative z-10 flex items-center justify-center gap-4 bg-sbu-red px-6 py-3
                            text-sbu-white shadow-bar max-[46rem]:justify-start max-[46rem]:px-4">
-            <Link to="/lists" aria-label="Wolfie Lists, your lists"
+            <Link to="/" aria-label="Wolfie hood, welcome page"
                   className="flex items-center gap-3 text-sbu-white no-underline">
                 {/* alt is empty because the words beside it already say Wolfie Lists */}
                 <img className="h-11 w-auto drop-shadow-[0_0.125rem_0.25rem_rgba(0,0,0,0.35)]
@@ -38,7 +38,7 @@ export default function AppHeader() {
             <nav className="flex flex-wrap items-center gap-1">
                 {links.map(({ to, label}) => (
                     <NavLink key={to} to = {to} className={({isActive}) => 
-                            `px-3 py-1.5 text-[0.9rem] font-semibold text-sbu-white no-underline ${isActive ? 'bg-black/30' : 'hover:bg-black/15'}`
+                            `rounded-control px-3 py-1.5 text-[0.9rem] font-semibold text-sbu-white no-underline ${isActive ? 'bg-black/30' : 'hover:bg-black/15'}`
                         }
                     >
                         {label}
