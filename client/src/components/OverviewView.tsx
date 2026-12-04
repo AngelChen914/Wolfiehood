@@ -70,7 +70,7 @@ export default function OverviewView({ overview: o }: { overview: MarketOverview
                         ))}
                     </div>
 
-                    <div className="grid gap-4 md:grid-cols-3">
+                    <div className="grid gap-4 md:grid-cols-3 pt-4 pb-4">
                         <Panel title="Sectors today" className="h-full">
                             <table className="w-full border-collapse text-[0.875rem]">
                                 <tbody>
