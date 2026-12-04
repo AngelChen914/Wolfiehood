@@ -59,3 +59,66 @@ export interface UserDTO {
 export interface ErrorBody {
     error: string;
 }
+
+// markets 
+
+export const STOCK_SORTS = [
+    'symbol_asc', 'symbol_desc', 'name_asc', 'name_desc', 'price_desc', 'price_asc',
+    'change_desc', 'change_asc', 'volume_desc', 'volume_asc'
+] as const;
+
+export type StockSort = (typeof STOCK_SORTS)[number];
+
+export const INDEX_CODES = ['SP500', 'DOW30', 'NASDAQ'] as const;
+export type IndexCode = (typeof INDEX_CODES)[number];
+
+// rows for each stock
+export interface StockSummary {
+    symbol: string;
+    name: string;
+    type: 'stock' | 'etf';
+    sector: string | null;
+    price: number | null;
+    dayChangePct: number | null;
+    stockVolume: number | null;
+}
+
+export interface StockPage {
+    items: StockSummary[];
+    total: number;
+    page: number;
+    pageSize: number;
+}
+
+// market overview 
+
+export interface IndexCard {
+    code: IndexCode;
+    name: string;
+    dayChangePct: number | null;
+    up: number;
+    down: number;
+    members: number;
+}
+
+export interface SectorRow {
+    sector: string;
+    members: number;
+    dayChangePct: number | null;
+}
+
+export interface MoverRow {
+    symbol: string;
+    name: string;
+    price: number | null;
+    dayChangePct: number | null;
+}
+
+export interface MarketOverview {
+    asOf: string | null;
+    indexes: IndexCard[];
+    sectors: SectorRow[];
+    gainers: MoverRow[];
+    losers: MoverRow[];
+    mostActive: MoverRow[];
+}
