@@ -7,7 +7,7 @@
 import type { UserDTO } from '@wolfie-lists/shared';
 
 interface AvatarProps {
-    user: Pick<UserDTO, 'email' | 'avatarUrl'>;
+    user: { avatarUrl: string | null; email?: string; userName?: string };
     /** the diameter, in rem */
     size?: number;
     className?: string;
@@ -23,7 +23,7 @@ export default function Avatar({ user, size = 2.5, className = '' }: AvatarProps
     return (
         <span style={style} aria-hidden="true"
               className={`${shape} bg-sbu-red-dark font-bold text-sbu-white uppercase`}>
-            {user.email.charAt(0)}
+            {(user.userName ?? user.email ?? '?').charAt(0)}
         </span>
     );
 }
