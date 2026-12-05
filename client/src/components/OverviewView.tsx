@@ -1,17 +1,8 @@
 // overview part of the market screen ( sectors today, top gainers/losers, most active)
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { MarketOverview, MoverRow } from '@wolfie-lists/shared';
 import { color, shortDate, money, percentage } from '@/lib/format';
-
-function Panel({ title, children, className = '' }: { title?: string; children: ReactNode; className?: string }) {
-    return (
-        <section aria-label={title} className={`rounded-card bg-sbu-white p-4 shadow-card ${className}`}>
-            {title && <h2 className=" mb-2 text-[0.9rem] font-bold">{title}</h2>}
-            {children}
-        </section>
-    );
-}
+import Panel from '@/components/Panel'
 
 function Movers({ title, rows, className = '' }: { title: string; rows: MoverRow[]; className?: string }) {
     return (
