@@ -159,3 +159,21 @@ export interface MarketOverview {
     losers: MoverRow[];
     mostActive: MoverRow[];
 }
+
+// trending
+
+export interface TrendingRow {
+    rank: number;
+    symbol: string;
+    score: number;
+    investors: number;
+    bullish: number;
+    bearish: number;
+    price: number | null;
+    dayChangePct: number | null;
+}
+
+export interface TrendingResponse {
+    asOf: string | null;
+    items: TrendingRow[];
+}
