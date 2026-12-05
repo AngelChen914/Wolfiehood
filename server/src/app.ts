@@ -29,7 +29,7 @@ import cookieParser from 'cookie-parser';
 import authRoutes from './routes/authRoutes';
 import listRoutes from './routes/listRoutes';
 import userRoutes from './routes/userRoutes';
-import stockRoutes from './routes/stockRoutes';
+import stockRoutes from './routes/marketRoutes';
 import { requestLogger } from './middleware/requestLogger';
 import { errorHandler, notFound } from './middleware/errorHandlers';
 

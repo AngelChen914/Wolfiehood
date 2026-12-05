@@ -37,6 +37,11 @@ import AccountPage from '@/pages/AccountPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import GuestLayout from '@/layouts/GuestLayout';
 import MarketsPage from '@/pages/MarketsPage';
+import PortfolioPage from '@/pages/PortfolioPage';
+import StockPage from '@/pages/StockPage';
+import TrendingPage from '@/pages/TrendingPage';
+import InvestorsPage from '@/pages/InvestorsPage';
+import InvestorPage from '@/pages/InvestorPage';
 
 export default function App() {
     return (
@@ -49,16 +54,17 @@ export default function App() {
                         <Route path="register" element={<RegisterPage />} />
                     </Route>
                     <Route element={<AppLayout />}>
-                        <Route path="lists" element={<ListsPage />} />
-                        <Route path="lists/:id" element={<ListPage />} />
                         <Route path="account" element={<AccountPage />} />
+                        <Route path="portfolio" element={<PortfolioPage />} />
                     </Route>
                     <Route element={<GuestLayout />}>
+                        <Route path="lists" element={<ListsPage />} />
+                        <Route path="lists/:id" element={<ListPage />} />
                         <Route path="markets" element={<MarketsPage />} />
-                        {/* <Route path="stocks/:symbol" element={<StockPage />} />
+                        <Route path="stocks/:symbol" element={<StockPage />} />
                         <Route path="trending" element={<TrendingPage />} />
                         <Route path="investors" element={<InvestorsPage />} />
-                        <Route path="investors/:id" element={<InvestorPage />} /> */}
+                        <Route path="investors/:id" element={<InvestorPage />} />
                     </Route>
                     <Route path="*" element={<NotFoundPage />} />
                 </Routes>
