@@ -17,7 +17,7 @@ import type { ErrorBody, ListDTO, ListMetadata, StockPage, UserDTO, MarketOvervi
 
 /** thrown for anything that goes wrong talking to the server */
 export class ApiError extends Error {
-    constructor(message: string, public status: number | null = null) {
+    constructor(message: string, public status: number | null = null, public fields: Record<string, string> = {}) {
         super(message);
         this.name = 'ApiError';
     }
@@ -68,16 +68,23 @@ async function send<T>(method: string, url: string, body?: unknown): Promise<T> 
     const data: unknown = await response.json().catch(() => null);
     if (!response.ok) {
         if (response.status === 401 && !url.startsWith('/api/auth/')) onUnauthorized();
-        const message = (data as ErrorBody | null)?.error ?? `The server answered ${response.status}.`;
-        throw new ApiError(message, response.status);
+        const body = data as ErrorBody | null;
+        const message = body?.error ?? `The server answered ${response.status}.`;
+        throw new ApiError(message, response.status, body?.fields);
     }
     return data as T;
 }
 
 // ----- accounts -----
 
-export const register = (email: string, password: string) =>
-    request<UserDTO>('POST', '/api/auth/register', { email, password });
+export function register(details: { email: string; userName: string; password: string; avatar: File | null; }): Promise<UserDTO> {
+    const form = new FormData();
+    form.append('email', details.email);
+    form.append('userName', details.userName);
+    form.append('password', details.password);
+    if (details.avatar !== null) form.append('avatar', details.avatar);
+    return request<UserDTO>('POST', '/api/auth/register', form);
+}
 
 export const login = (email: string, password: string) =>
     request<UserDTO>('POST', '/api/auth/login', { email, password });
@@ -86,13 +93,16 @@ export const logout = () => request<null>('POST', '/api/auth/logout');
 
 export const getMe = () => request<UserDTO>('GET', '/api/users/me');
 
-export const changePassword = (currentPassword: string, newPassword: string) =>
-    request<null>('PUT', '/api/users/me/password', { currentPassword, newPassword });
-
-export function uploadAvatar(file: File): Promise<UserDTO> {
+export function updateUser(details: { userName: string; sharePortfolio: boolean; avatar: File | null; currentPassword?: string; newPassword?: string; }): Promise<UserDTO> {
     const form = new FormData();
-    form.append('avatar', file);
-    return request<UserDTO>('PUT', '/api/users/me/avatar', form);
+    form.append('userName', details.userName);
+    form.append('sharePortfolio', String(details.sharePortfolio));
+    if (details.avatar !== null) form.append('avatar', details.avatar);
+    if (details.newPassword !== undefined) {
+        form.append('currentPassword', details.currentPassword ?? '');
+        form.append('newPassword', details.newPassword);
+    }
+    return request<UserDTO>('PATCH', '/api/users/me', form);
 }
 
 // ----- lists -----

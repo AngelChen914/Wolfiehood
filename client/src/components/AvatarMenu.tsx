@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { useSession, useUser } from '@/context/SessionContext';
+import { useSession } from '@/context/SessionContext';
 import Avatar from './Avatar';
 import GuestAvatar from './GuestAvatar';
 
@@ -59,12 +59,12 @@ export default function AvatarMenu() {
                             <div className="flex items-center gap-3 border-b border-grey-200 px-4 py-3">
                                 <Avatar user={user} size={2.25} />
                                 <span id="account-menu-email" className="min-w-0 truncate text-[0.9375rem]">
-                                    {user.email}
+                                    {user.userName}
                                 </span>
                             </div>
                             <Link to="/account" role="menuitem" onClick={() => setIsOpen(false)}
                                 className={MENU_ITEM}>
-                                Account Settings
+                                Edit Account
                             </Link>
                             <button type="button" role="menuitem" id="logout-button"
                                     onClick={() => { setIsOpen(false); void logout(); }}

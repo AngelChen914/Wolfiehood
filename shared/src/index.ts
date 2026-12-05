@@ -23,6 +23,49 @@ export const MIN_PASSWORD_LENGTH = 8;
 export const AVATAR_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp'];
 export const MAX_AVATAR_BYTES = 1024 * 1024;
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function lowercaseEmail(email: string): string {
+    return email.trim().toLowerCase();
+}
+
+export function validateEmail(email: string): string | null {
+    return EMAIL.test(lowercaseEmail(email)) ? null : 'That is not an email address.';
+}
+
+export function validateUserName(userName: string): string | null {
+    return userName.trim() === '' ? 'A user name is required.' : null;
+}
+
+export function validatePassword(password: string): string | null {
+    return password.length >= MIN_PASSWORD_LENGTH ? null : `A password must be at least ${MIN_PASSWORD_LENGTH} characters long.`;
+}
+
+export function detectImageType(bytes: Uint8Array): string | null {
+    const startsWith = (signature: number[], offset = 0) => signature.every((byte, i) => bytes[offset + i] === byte);
+
+    if (startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
+    if (startsWith([0xff, 0xd8, 0xff])) return 'image/jpeg';
+    if (startsWith([0x52, 0x49, 0x46, 0x46]) && startsWith([0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp';
+
+    return null;
+}
+
+export function validateAvatar(bytes: Uint8Array): string | null {
+    if (bytes.length > MAX_AVATAR_BYTES) return 'The image must be smaller than 1 MB.';
+    if (detectImageType(bytes) === null) return 'An avatar must be a PNG, JPEG or WebP image.';
+
+    return null;
+}
+
+export interface UserDTO {
+    id: string;
+    email: string;
+    userName: string;
+    sharePortfolio: boolean;
+    avatarUrl: string | null;
+}
+
 /** one row of a list. Dates are YYYY-MM-DD strings. */
 export interface ItemDTO {
     id: string;
@@ -48,16 +91,10 @@ export interface ListMetadata {
     completedCount: number;
 }
 
-/** the logged in user. avatarUrl is null until they upload one. */
-export interface UserDTO {
-    id: string;
-    email: string;
-    avatarUrl: string | null;
-}
-
 /** every error the server sends has this body */
 export interface ErrorBody {
     error: string;
+    fields?: Record<string, string>;
 }
 
 // markets 

@@ -6,7 +6,7 @@
  * user's id, so there is no way to ask about anyone else.
  */
 import type { Request, Response } from 'express';
-import { MIN_PASSWORD_LENGTH, type UserDTO } from '@wolfie-lists/shared';
+import { detectImageType, validatePassword, validateAvatar, validateUserName, type UserDTO } from '@wolfie-lists/shared';
 import { query } from '../db';
 import { toUserJSON, USER_COLUMNS, type UserRow } from '../dto/userDTO';
 import { hashPassword, passwordMatches } from '../auth/passwords';
@@ -19,52 +19,73 @@ export async function getMe(req: Request, res: Response<UserDTO>) {
     res.json(toUserJSON(existing(user)));
 }
 
-/** PUT /api/users/me/password { currentPassword, newPassword } */
-export async function changePassword(req: Request, res: Response) {
-    const { currentPassword, newPassword } = (req.body ?? {}) as Record<string, unknown>;
-    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
-        throw new HttpError(400, 'The current password and a new one are both required.');
-    }
-    if (newPassword.length < MIN_PASSWORD_LENGTH) {
-        throw new HttpError(400, `A password must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
-    }
-
+export async function updateUser(req: Request, res: Response<UserDTO>) {
+    const body = (req.body ?? {}) as Record<string, unknown>;
     const userId = currentUserId(req);
-    const [user] = await query<{ password_hash: string }>(
-        'SELECT password_hash FROM users WHERE id = $1', [userId]);
-    // asking again stops someone at an unattended, logged in browser
-    if (!(await passwordMatches(currentPassword, existing(user).password_hash))) {
-        throw new HttpError(400, 'The current password is not correct.');
+    const sets: string[] = [];
+    const values: unknown[] = [];
+    const set = (column: string, value: unknown) => {
+        values.push(value);
+        sets.push(`${column} = $${values.length}`);
+    };
+
+    if (body.userName !== undefined) {
+        if (typeof body.userName !== 'string') throw new HttpError(400, 'The user name must be text.', { userName: 'The user name must be text.' });
+        const problem = validateUserName(body.userName);
+        if (problem) throw new HttpError(400, problem, { userName: problem });
+        set('username', body.userName.trim());
     }
-    await query('UPDATE users SET password_hash = $1 WHERE id = $2', [await hashPassword(newPassword), userId]);
-    res.status(204).end();
-}
 
-/** GET /api/users/me/avatar, the image itself */
-export async function getAvatar(req: Request, res: Response) {
-    const [user] = await query<{ avatar: Buffer | null; avatar_type: string | null }>(
-        'SELECT avatar, avatar_type FROM users WHERE id = $1', [currentUserId(req)]);
-    const { avatar, avatar_type: type } = existing(user);
-    if (avatar === null || type === null) throw new HttpError(404, 'You have not uploaded an avatar.');
+    if (body.sharePortfolio !== undefined) {
+        if (body.sharePortfolio !== 'true' && body.sharePortfolio !== 'false' && typeof body.sharePortfolio !== 'boolean') {
+            throw new HttpError(400, 'sharePortfolio must be true or false.');
+        }
+        set('is_public', body.sharePortfolio === true || body.sharePortfolio === 'true');
+    }
 
-    res.type(type)
-        // the URL changes with every upload (see userDTO.ts), so a cached copy is never stale
-        .set('Cache-Control', 'private, max-age=86400')
-        // never let the browser guess the type from the bytes
-        .set('X-Content-Type-Options', 'nosniff')
-        .send(avatar);
-}
+    if (req.file !== undefined) {
+        const problem = validateAvatar(req.file.buffer);
+        if (problem) throw new HttpError(400, problem, { avatar: problem });
+        set('avatar', req.file.buffer);
+        set('avatar_type', detectImageType(req.file.buffer));
+        sets.push('avatar_updated_at = now()');
+    }
 
-/** PUT /api/users/me/avatar, multipart with one file named avatar (see uploadAvatar.ts) */
-export async function setAvatar(req: Request, res: Response<UserDTO>) {
-    if (req.file === undefined) throw new HttpError(400, 'Choose an image to upload.');
+    if (body.newPassword !== undefined || body.currentPassword !== undefined) {
+        const { currentPassword, newPassword } = body;
+        if (typeof newPassword !== 'string' || typeof currentPassword !== 'string') {
+            throw new HttpError(400, 'The current password and a new one are both required.');
+        }
+        const problem = validatePassword(newPassword);
+        if (problem) throw new HttpError(400, problem, { newPassword: problem });
 
-    // a Buffer goes into a bytea column as it is
+        const [row] = await query<{ password_hash: string }>('SELECT password_hash FROM users WHERE id = $1', [userId]);
+        if (!(await passwordMatches(currentPassword, existing(row).password_hash))) {
+            throw new HttpError(400, 'The current password is not correct.', { currentPassword: 'The current password is not correct.' });
+        }
+        set('password_hash', await hashPassword(newPassword));
+    }
+
+    if (sets.length === 0) throw new HttpError(400, 'There is nothing to change.');
+
+    values.push(userId);
     const [user] = await query<UserRow>(
-        `UPDATE users SET avatar = $1, avatar_type = $2, avatar_updated_at = now()
-          WHERE id = $3 RETURNING ${USER_COLUMNS}`,
-        [req.file.buffer, req.file.mimetype, currentUserId(req)]);
+        `UPDATE users SET ${sets.join(', ')} WHERE id = $${values.length} RETURNING ${USER_COLUMNS}`, values);
     res.json(toUserJSON(existing(user)));
+}
+
+export async function getAvatar(req: Request, res: Response) {
+    const userId = String(req.params.userId);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+        throw new HttpError(404, 'There is no such avatar.');
+    }
+    const [user] = await query<{ avatar: Buffer | null; avatar_type: string | null }>(
+        'SELECT avatar, avatar_type FROM users WHERE id = $1', [userId]);
+    if (user === undefined || user.avatar === null || user.avatar_type === null) {
+        throw new HttpError(404, 'There is no such avatar.');
+    }
+
+    res.type(user.avatar_type).set('Cache-Control', 'public, max-age=86400').set('X-Content-Type-Options', 'nosniff').send(user.avatar);
 }
 
 /**

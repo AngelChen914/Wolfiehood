@@ -14,7 +14,7 @@ import type { ErrorBody } from '@wolfie-lists/shared';
 
 /** an error that already knows which status code it means */
 export class HttpError extends Error {
-    constructor(public status: number, message: string) {
+    constructor(public status: number, message: string, public fields?: Record<string, string>) {
         super(message);
     }
 }
@@ -31,9 +31,11 @@ export function notFound(req: Request, res: Response, next: NextFunction) {
 export function errorHandler(error: unknown, req: Request, res: Response<ErrorBody>, _next: NextFunction) {
     let status = 500;
     let message = error instanceof Error ? error.message : String(error);
-
+    let fields: Record<string, string> | undefined;
+    
     if (error instanceof HttpError) {
         status = error.status;
+        fields = error.fields;
     } else if (error instanceof MulterError) {
         // the upload was too large, or not where the form said it would be
         status = 400;
@@ -54,9 +56,10 @@ export function errorHandler(error: unknown, req: Request, res: Response<ErrorBo
         // log the details here, and do not show them to the client
         console.error(error);
         message = 'Something went wrong on the server.';
+        fields = undefined;
     }
 
-    res.status(status).json({ error: message });
+    res.status(status).json(fields === undefined ? { error: message } : { error: message, fields });
 }
 
 // PostgreSQL names every kind of error with a five character code, and the

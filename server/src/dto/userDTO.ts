@@ -15,18 +15,22 @@ import type { UserDTO } from '@wolfie-lists/shared';
 export interface UserRow {
     id: string;
     email: string;
+    username: string;
+    is_public: boolean;
     avatar_updated_at: Date | null;
 }
 
 /** the columns toUserJSON reads, for a SELECT or a RETURNING */
-export const USER_COLUMNS = 'id, email, avatar_updated_at';
+export const USER_COLUMNS = 'id, email, username, is_public, avatar_updated_at';
 
 export function toUserJSON(row: UserRow): UserDTO {
     return {
         id: row.id,
         email: row.email,
+        userName: row.username,
+        sharePortfolio: row.is_public,
         avatarUrl: row.avatar_updated_at
-            ? `/api/users/me/avatar?v=${row.avatar_updated_at.getTime()}`
+            ? `/api/users/${row.id}/avatar?v=${row.avatar_updated_at.getTime()}`
             : null
     };
 }
