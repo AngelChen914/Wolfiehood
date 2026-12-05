@@ -1,3 +1,5 @@
+import TrendingContainer from '@/containers/TrendingContainer';
+
 export default function TrendingPage() {
-    return <div>Trending</div>;
+    return <TrendingContainer />;
 }
