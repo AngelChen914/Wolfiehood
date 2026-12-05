@@ -27,11 +27,12 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import authRoutes from './routes/authRoutes';
-import listRoutes from './routes/listRoutes';
 import userRoutes from './routes/userRoutes';
 import stockRoutes from './routes/marketRoutes';
 import { requestLogger } from './middleware/requestLogger';
 import { errorHandler, notFound } from './middleware/errorHandlers';
+import { optionalAuthenticate } from './middleware/authenticate';
+import recommendationListRoutes from './routes/recommendationListRoutes';
 
 export function createApp({ logRequests = true } = {}) {
     const app = express();
@@ -43,12 +44,12 @@ export function createApp({ logRequests = true } = {}) {
     app.use('/api', (_req, res, next) => {
         res.set('Cache-Control', 'no-store');
         next();
-    })
+    });
 
     app.use('/api/auth', authRoutes);
     app.use('/api',stockRoutes);
     app.use('/api/users', userRoutes);
-    app.use('/api/lists', listRoutes);
+    app.use('/api/lists', optionalAuthenticate, recommendationListRoutes);
 
     app.use(notFound);
     app.use(errorHandler);

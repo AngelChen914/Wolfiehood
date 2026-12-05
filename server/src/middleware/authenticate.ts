@@ -25,6 +25,16 @@ export function authenticate(req: Request, _res: Response, next: NextFunction) {
     next();
 }
 
+export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction) {
+    const token: unknown = req.cookies?.[TOKEN_COOKIE];
+    const userId = typeof token === 'string' ? verifyToken(token) : null;
+
+    if (userId !== null) {
+        req.userId = userId;
+    }
+    next();
+}
+
 /**
  * For the controllers behind authenticate: the logged in user's id. It throws
  * only if a route was mounted without authenticate, which is a bug in app.ts.

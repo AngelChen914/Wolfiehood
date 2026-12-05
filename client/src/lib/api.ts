@@ -13,7 +13,7 @@
  * so these relative URLs work unchanged, and the browser sends the login
  * cookie along with each one by itself.
  */
-import type { ErrorBody, ListDTO, ListMetadata, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult } from '@wolfie-lists/shared';
+import type { ErrorBody, ListDTO, ListMetadata, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListMetadata, RecommendationListPage } from '@wolfie-lists/shared';
 
 /** thrown for anything that goes wrong talking to the server */
 export class ApiError extends Error {
@@ -105,23 +105,10 @@ export function updateUser(details: { userName: string; sharePortfolio: boolean;
     return request<UserDTO>('PATCH', '/api/users/me', form);
 }
 
-// ----- lists -----
+// recommendation lists
 
-export const getAllMetadata = () => request<ListMetadata[]>('GET', '/api/lists');
-
-export const getList = (id: string) => request<ListDTO>('GET', `/api/lists/${id}`);
-
-/** @returns the new list's metadata */
-export const createList = () => request<ListMetadata>('POST', '/api/lists');
-
-/** @returns the saved list's new metadata */
-export const saveList = ({ id, name, items }: ListDTO) =>
-    request<ListMetadata>('PUT', `/api/lists/${id}`, { name, items });
-
-/** @returns the copy's metadata */
-export const duplicateList = (id: string) => request<ListMetadata>('POST', `/api/lists/${id}/duplicate`);
-
-export const deleteList = (id: string) => request<null>('DELETE', `/api/lists/${id}`);
+export const getRecommendationLists = (queryString: string) => request<RecommendationListPage>('GET', `/api/lists?${queryString}`);
+export const getRecommendationList = (id: string) => request<RecommendationListMetadata>('GET', `/api/lists/${id}`);
 
 // markets
 
