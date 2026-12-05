@@ -40,7 +40,7 @@ export default function LoginContainer() {
                 <Form.Submit pendingLabel="Logging In…">Log In</Form.Submit>
             </Form>
             <p className="m-0 text-center text-[0.9375rem] text-grey-700">
-                New to Wolfie hood? <Link to="/register" className="font-semibold text-sbu-red">Create an account</Link>
+                New to Wolfiehood? <Link to="/register" className="font-semibold text-sbu-red">Create an account</Link>
             </p>
         </>
     );

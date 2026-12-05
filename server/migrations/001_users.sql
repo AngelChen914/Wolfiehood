@@ -1,6 +1,6 @@
 CREATE TABLE users (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    username text NOT NULL CHECK (length(btrim(username)) BETWEEN 1 AND 50),
+    username text NOT NULL CHECK (length(btrim(username)) >= 1),
     email text NOT NULL UNIQUE CHECK (email = lower(btrim(email))),
     password_hash text NOT NULL,
     avatar bytea, 

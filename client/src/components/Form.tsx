@@ -65,18 +65,22 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
     label: string;
     /** a line of help beneath the control */
     hint?: string;
+    error?: string | null;
 }
 
 /** a label and its input, wired together, with everything else passed to the input */
-function Field({ id, label, hint, className = '', ...inputProps }: FieldProps) {
+function Field({ id, label, hint, error, className = '', ...inputProps }: FieldProps) {
     const { pending } = useContext(FormContext);
+    const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ');
+    const control = error ? FIELD_CONTROL.replace('border-grey-300', 'border-sbu-red') : FIELD_CONTROL;
+
     return (
         <div className="flex flex-col gap-[0.3125rem]">
             <label htmlFor={id} className="text-xs font-bold tracking-[0.08em] uppercase text-grey-700">
                 {label}
             </label>
-            <input id={id} disabled={pending} aria-describedby={hint ? `${id}-hint` : undefined}
-                   className={`${FIELD_CONTROL} ${className}`} {...inputProps} />
+            <input id={id} disabled={pending} aria-invalid={error ? true : undefined} aria-describedby={describedBy || undefined} className={`${control} ${className}`} {...inputProps} />
+            {error && <span id={`${id}-error`} role="alert" className="text-[0.8125rem] text-sbu-red-dark">{error}</span>}
             {hint && <span id={`${id}-hint`} className="text-[0.8125rem] text-grey-500">{hint}</span>}
         </div>
     );
@@ -95,10 +99,16 @@ function ErrorMessage() {
     );
 }
 
-function Submit({ children, pendingLabel = 'Please wait…' }: { children: ReactNode; pendingLabel?: string }) {
+interface SubmitProps {
+    children: ReactNode;
+    pendingLabel?: string;
+    disabled?: boolean;
+}
+
+function Submit({ children, pendingLabel = 'Please wait…', disabled = false }: SubmitProps) {
     const { pending } = useContext(FormContext);
     return (
-        <button type="submit" disabled={pending}
+        <button type="submit" disabled={pending || disabled}
                 className="mt-1 cursor-pointer rounded-control bg-sbu-red px-4 py-2.5 text-base
                            font-semibold text-sbu-white transition-colors duration-150
                            hover:not-disabled:bg-sbu-red-dark disabled:cursor-default disabled:opacity-60

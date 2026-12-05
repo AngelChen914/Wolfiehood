@@ -6,89 +6,110 @@
  * updated with the server's answer, so the new picture appears there too.
  */
 import { useState } from 'react';
-import { Link } from 'react-router';
-import { MIN_PASSWORD_LENGTH } from '@wolfie-lists/shared';
+import { useLocation, useNavigate } from 'react-router';
+import { validatePassword, validateUserName, MIN_PASSWORD_LENGTH } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
-import { useModals } from '@/context/ModalContext';
 import { useSession, useUser } from '@/context/SessionContext';
 import AvatarPicker from '@/components/AvatarPicker';
 import Form from '@/components/Form';
 
+type FieldName = 'userName' | 'currentPassword' | 'newPassword' | 'confirm';
+
 export default function AccountContainer() {
     const user = useUser();
     const { setUser } = useSession();
-    const { inform } = useModals();
-    const [isUploading, setIsUploading] = useState(false);
+    const navigate = useNavigate();
+    const location = useLocation();
 
+    const [userName, setUserName] = useState(user.userName);
+    const [sharePortfolio, setSharePortfolio] = useState(user.sharePortfolio);
+    const [avatar, setAvatar] = useState<File | null>(null);
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [passwordChanged, setPasswordChanged] = useState(false);
+    const [touched, setTouched] = useState<Record<FieldName, boolean>>({
+        userName: false, currentPassword: false, newPassword: false, confirm: false
+    });
+    const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+    const changingPassword = newPassword !== '' || confirmPassword !== '';
+    const problems: Record<FieldName, string | null> = {
+        userName: validateUserName(userName),
+        currentPassword: changingPassword && currentPassword === '' ? 'Enter your current password to change it.' : null,
+        newPassword: changingPassword ? validatePassword(newPassword) : null,
+        confirm: changingPassword && newPassword !== confirmPassword ? 'The passwords do not match.' : null
+    };
+    const isProper = Object.values(problems).every((problem) => problem === null);
 
-    async function changeAvatar(file: File) {
-        setIsUploading(true);
-        try {
-            setUser(await api.uploadAvatar(file));
-        } catch (error) {
-            inform({ title: 'Your Avatar Was Not Saved', message: (error as Error).message });
-        } finally {
-            setIsUploading(false);
-        }
+    const touch = (field: FieldName) => setTouched((current) => ({ ...current, [field]: true }));
+    const shown = (field: FieldName) => (touched[field] ? problems[field] : null);
+    const clearServerError = (field: string) => setServerErrors(({ [field]: _removed, ...rest }) => rest);
+
+    function leave() {
+        if (location.key === 'default') navigate('/', { replace: true });
+        else navigate(-1);
     }
 
-    async function changePassword() {
-        setPasswordChanged(false);
-        if (newPassword.length < MIN_PASSWORD_LENGTH) {
-            throw new Error(`A password must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
+    async function complete() {
+        setServerErrors({});
+        try {
+            setUser(await api.updateUser({userName: userName.trim(), sharePortfolio, avatar, ...(changingPassword ? { currentPassword, newPassword } : {})}));
+        } catch (error) {
+            const fields = error instanceof api.ApiError ? error.fields : {};
+            if (Object.keys(fields).length > 0) {
+                setServerErrors(fields);
+                return;
+            }
+            throw error;
         }
-        if (newPassword !== confirmPassword) throw new Error('The two new passwords do not match.');
-
-        await api.changePassword(currentPassword, newPassword);
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-        setPasswordChanged(true);
+        leave();
     }
 
     return (
-        <section aria-label="Account" className="card-scroll min-h-0 flex-1 overflow-y-auto px-6 py-6">
-            <div className="mx-auto flex max-w-[30rem] flex-col gap-6">
-                <Link to="/lists" className="w-fit text-[0.9375rem] font-semibold text-sbu-red">
-                    ← Back to your lists
-                </Link>
-
-                <div className={PANEL}>
-                    <h2 className={PANEL_HEADING}>Your Account</h2>
-                    <p id="account-email" className="m-0 text-[1.0625rem]">{user.email}</p>
-                    <AvatarPicker user={user} label={isUploading ? 'Uploading…' : 'Change Avatar'}
-                                  disabled={isUploading} onChoose={changeAvatar} />
-                </div>
-
-                <div className={PANEL}>
-                    <h2 className={PANEL_HEADING}>Change Your Password</h2>
-                    <Form id="password-form" onSubmit={changePassword}>
-                        <Form.Error />
-                        {passwordChanged && (
-                            <p role="status" className="m-0 rounded-control bg-priority-low/10 px-3 py-2 text-priority-low">
-                                Your password has been changed.
-                            </p>
-                        )}
-                        <Form.Field id="current-password" label="Current Password" type="password"
-                                    autoComplete="current-password" value={currentPassword}
-                                    onChange={(event) => setCurrentPassword(event.target.value)} />
-                        <Form.Field id="new-password" label="New Password" type="password"
-                                    autoComplete="new-password" hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
-                                    value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
-                        <Form.Field id="confirm-new-password" label="Confirm New Password" type="password"
-                                    autoComplete="new-password" value={confirmPassword}
-                                    onChange={(event) => setConfirmPassword(event.target.value)} />
-                        <Form.Submit pendingLabel="Changing…">Change Password</Form.Submit>
-                    </Form>
-                </div>
+        <section aria-label="Edit Account" className="card-scroll min-h-0 flex-1 overflow-y-auto px-6 py-6">
+            <div className="mx-auto max-w-[30rem] rounded-card bg-sbu-white p-6 shadow-card">
+                <h2 className="m-0 mb-4 text-[1.125rem] font-bold">Edit Account</h2>
+                <Form id="account-form" onSubmit={complete}>
+                    <Form.Error />
+                    <AvatarPicker user={user} label="Change Avatar" onChoose={setAvatar} />
+                    <Form.Field id="account-email" label="Email (cannot be changed)" type="email" value={user.email} disabled readOnly />
+                    <Form.Field id="account-username" label="User name" type="text" autoComplete="nickname"
+                                value={userName}
+                                error={shown('userName')}
+                                onBlur={() => touch('userName')}
+                                onChange={(event) => { setUserName(event.target.value); touch('userName'); }} />
+                    <label className="flex items-center gap-2 text-[0.9375rem]">
+                        <input id="account-share" type="checkbox" checked={sharePortfolio} onChange={(event) => setSharePortfolio(event.target.checked)} />
+                        Share my portfolio on my profile and the leaderboard
+                    </label>
+                    <Form.Field id="account-current-password" label="Current password" type="password"
+                                autoComplete="current-password" value={currentPassword}
+                                error={shown('currentPassword') ?? serverErrors.currentPassword}
+                                onBlur={() => touch('currentPassword')}
+                                onChange={(event) => {
+                                    setCurrentPassword(event.target.value);
+                                    touch('currentPassword');
+                                    clearServerError('currentPassword');
+                                }} />
+                    <Form.Field id="account-new-password" label="New password" type="password"
+                                autoComplete="new-password" hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                                value={newPassword}
+                                error={shown('newPassword')}
+                                onBlur={() => touch('newPassword')}
+                                onChange={(event) => { setNewPassword(event.target.value); touch('newPassword'); }} />
+                    <Form.Field id="account-confirm-password" label="Confirm new password" type="password"
+                                autoComplete="new-password" value={confirmPassword}
+                                error={shown('confirm')}
+                                onBlur={() => touch('confirm')}
+                                onChange={(event) => { setConfirmPassword(event.target.value); touch('confirm'); }} />
+                    <div className="flex justify-end gap-3">
+                        <button type="button" onClick={leave}
+                                className="mt-1 cursor-pointer rounded-control border border-grey-300 bg-sbu-white px-4 py-2.5 text-base font-semibold text-grey-900 hover:bg-grey-200">
+                            Cancel
+                        </button>
+                        <Form.Submit pendingLabel="Saving…" disabled={!isProper}>Complete</Form.Submit>
+                    </div>
+                </Form>
             </div>
         </section>
     );
 }
-
-const PANEL = 'flex flex-col gap-4 rounded-card bg-sbu-white p-6 shadow-card';
-const PANEL_HEADING = 'm-0 text-[1.125rem] font-bold';

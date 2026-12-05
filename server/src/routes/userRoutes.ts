@@ -6,14 +6,15 @@
  * this one route only, and runs before setAvatar does.
  */
 import { Router } from 'express';
-import { changePassword, getAvatar, getMe, setAvatar } from '../controllers/userController';
+import { getAvatar, getMe, updateUser } from '../controllers/userController';
+import { authenticate } from '../middleware/authenticate';
 import { uploadAvatar } from '../middleware/uploadAvatar';
 
 const router = Router();
 
-router.get('/me', getMe);
-router.put('/me/password', changePassword);
-router.get('/me/avatar', getAvatar);
-router.put('/me/avatar', uploadAvatar, setAvatar);
+router.get('/:userId/avatar', getAvatar);
+
+router.get('/me', authenticate, getMe);
+router.patch('/me', authenticate, uploadAvatar, updateUser);
 
 export default router;
