@@ -83,12 +83,23 @@ export interface ListDTO {
     items: ItemDTO[];
 }
 
-/** all the home screen needs to draw one card, never the items themselves */
-export interface ListMetadata {
+export interface RecommendationListMetadata {
     id: string;
-    name: string;
+    owner: string;
+    description: string;
+    symbols: string[];
     itemCount: number;
-    completedCount: number;
+    likeCount: number;
+    commentCount: number;
+    publishedAt: string | null;
+    updatedAt: string;
+}
+
+export interface RecommendationListPage {
+    items: RecommendationListMetadata[];
+    total: number;
+    page: number;
+    pageSize: number;
 }
 
 /** every error the server sends has this body */

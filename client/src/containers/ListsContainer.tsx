@@ -1,101 +1,129 @@
-/**
- * ListsContainer.tsx
- *
- * CONTAINER for the home screen. It owns the data (the user's list metadata),
- * talks to the server, navigates, and asks for confirmation, then hands
- * ListsView the results as props. ListsView draws; this decides.
- *
- * Creating, duplicating and deleting a list are not undoable, and each waits
- * for the server's answer before the screen changes, so the screen never shows
- * something the server refused.
- */
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
-import type { ListMetadata } from '@wolfie-lists/shared';
+import { useEffect, useState, type SyntheticEvent } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import type { RecommendationListPage } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
-import { useModals } from '@/context/ModalContext';
-import ListsView from '@/components/ListsView';
+import { useSession } from '@/context/SessionContext';
+import { FIELD_CONTROL } from '@/components/Form';
+import PageButton from '@/components/PageButton';
+import ListCard from '@/components/ListCard';
+
+const SORTS: Array<[value: string, label: string]> = [
+    ['date_desc', 'Date (New-Old)'],
+    ['date_asc', 'Date (Old-New)'],
+    ['likes_desc', 'Likes (Hi-Lo)'],
+    ['likes_asc', 'Likes (Lo-Hi)'],
+    ['comments_desc', 'Comments (Hi-Lo)'],
+    ['comments_asc', 'Comments (Lo-Hi)'],
+    ['owner_asc', 'Owner (A-Z)'],
+    ['owner_desc', 'Owner (Z-A)'],
+    ['stocks_desc', 'Number of stocks (Hi-Lo)'],
+    ['stocks_asc', 'Number of stocks (Lo-Hi)']
+];
 
 export default function ListsContainer() {
-    const [metadata, setMetadata] = useState<ListMetadata[]>([]);
-    // true once the server has answered, or failed to
-    const [isLoaded, setIsLoaded] = useState(false);
-
+    const { user } = useSession();
     const navigate = useNavigate();
-    const { askConfirm, inform } = useModals();
+    const [params, setParams] = useSearchParams();
+    const [owner, setOwner] = useState(params.get('owner') ?? '');
+    const [symbol, setSymbol] = useState(params.get('symbol') ?? '');
+    const [result, setResult] = useState<RecommendationListPage | null>(null);
+    const [problem, setProblem] = useState<string | null>(null);
+    const sort = params.get('sort') ?? 'date_desc';
+    const hasCriteria = params.has('owner') || params.has('symbol');
+    const query = params.toString();
+    const userId = user?.id ?? null;
 
-    function reportError(title: string, error: unknown) {
-        inform({ title, message: error instanceof Error ? error.message : String(error) });
-    }
-
-    /**
-     * Ask the server for the metadata whenever the home screen opens, so the
-     * cards always reflect the last save of whatever list was just closed. In
-     * development StrictMode runs this twice; the ignore flag makes the first
-     * run's answer, which arrives after its cleanup, do nothing.
-     */
     useEffect(() => {
-        let ignore = false;
-        api.getAllMetadata()
-            .then((fresh) => {
-                if (!ignore) setMetadata(fresh);
-            })
-            .catch((error) => {
-                if (!ignore) reportError('Your Lists Could Not Be Loaded', error);
-            })
-            .finally(() => {
-                if (!ignore) setIsLoaded(true);
-            });
-        return () => { ignore = true; };
-    }, []);
-
-    /** a new list opens straight away, with its name selected (?new) */
-    async function createList() {
-        try {
-            const created = await api.createList();
-            navigate(`/lists/${created.id}?new`);
-        } catch (error) {
-            reportError('The List Could Not Be Created', error);
-        }
-    }
-
-    /** the server files the copy directly beneath the original, so we do too */
-    async function duplicateList(list: ListMetadata) {
-        try {
-            const copy = await api.duplicateList(list.id);
-            setMetadata((previous) => {
-                const index = previous.findIndex(({ id }) => id === list.id);
-                return previous.toSpliced(index + 1, 0, copy);
-            });
-        } catch (error) {
-            reportError('The List Could Not Be Duplicated', error);
-        }
-    }
-
-    /** deleting a whole list is not undoable, so the warning says so */
-    function requestDeleteList(list: ListMetadata) {
-        askConfirm({
-            title: 'Delete This List?',
-            message: `The list named "${list.name}" and everything in it will be permanently deleted. Deleting a list cannot be undone.`,
-            acceptLabel: 'Delete List',
-            onAccept: async () => {
-                try {
-                    await api.deleteList(list.id);
-                    setMetadata((previous) => previous.filter(({ id }) => id !== list.id));
-                } catch (error) {
-                    reportError('The List Could Not Be Deleted', error);
-                }
-            }
+        let current = true;
+        setProblem(null);
+        api.getRecommendationLists(query).then((page) => { if (current) setResult(page); }).catch((error: unknown) => {
+            if (current) setProblem(error instanceof Error ? error.message : 'The lists could not be loaded.');
         });
+        return () => { current = false; };
+    }, [query, userId]);
+
+    function search(event: SyntheticEvent) {
+        event.preventDefault();
+        const next = new URLSearchParams();
+        if (owner.trim() !== '') next.set('owner', owner.trim());
+        if (symbol.trim() !== '') next.set('symbol', symbol.trim().toUpperCase());
+        if (sort !== 'date_desc') next.set('sort', sort);
+        setParams(next);
     }
+
+    function clear() {
+        setOwner('');
+        setSymbol('');
+        setParams(new URLSearchParams());
+    }
+
+    function changeSort(value: string) {
+        const next = new URLSearchParams(params);
+        next.set('sort', value);
+        next.delete('page');
+        setParams(next);
+    }
+
+    function changePage(page: number) {
+        const next = new URLSearchParams(params);
+        next.set('page', String(page));
+        setParams(next);
+    }
+
+    const heading = user !== null && !hasCriteria ? 'My Recommendation Lists' : 'Recommendation Lists';
+    const control = `${FIELD_CONTROL} w-auto py-1.5 text-[0.9rem]`;
+    const input = `${FIELD_CONTROL} min-w-35 flex-1 py-1 text-[0.9rem]`;
 
     return (
-        <ListsView
-            metadata={metadata}
-            isLoaded={isLoaded}
-            onOpen={(list) => navigate(`/lists/${list.id}`)}
-            onCreate={createList}
-            onDuplicate={duplicateList}
-            onDelete={requestDeleteList} />
+        <section aria-label={heading} className="rounded-card bg-sbu-white p-5 shadow-card">
+            <div className="flex items-center justify-between">
+                <h2 id="lists-heading" className="m-0 text-[1rem] font-bold">{heading}</h2>
+                <div className="flex items-center gap-3">
+                    <label className="flex items-center gap-2 text-[0.8rem]">
+                        Sort
+                        <select id="list-sort" className={control} value={sort} onChange={(event) => changeSort(event.target.value)}>
+                            {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        </select>
+                    </label>
+
+                    {user !== null && (
+                        <button id="create-list-button" type="button" disabled title="Creating a list is not built yet." className="rounded-control bg-sbu-red px-4 py-2 text-[0.8rem] font-semibold text-sbu-white opacity-60">
+                            Create List
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            <form onSubmit={search} className="flex flex-wrap items-center gap-2 py-3">
+                <input id="list-owner-input" aria-label="Owner's user name" placeholder="Owner's user name" value={owner} onChange={(event) => setOwner(event.target.value)} className={input} />
+                <input id="list-symbol-input" aria-label="Contains symbol" placeholder="Contains symbol" value={symbol} onChange={(event) => setSymbol(event.target.value)} className={input} />
+                <button id="list-search-button" type="submit" className="rounded-control bg-sbu-red px-5 py-2 text-[0.8rem] font-semibold text-sbu-white hover:bg-sbu-red-dark">
+                    Search
+                </button>
+                <button id="list-clear-button" type="button" onClick={clear} className="rounded-control border border-grey-500 bg-sbu-white px-5 py-2 text-[0.8rem] font-semibold hover:bg-grey-100">
+                    Clear
+                </button>
+            </form>
+
+            {problem !== null ? (
+                <p role="alert" className="py-8 text-center text-sbu-red-dark">{problem}</p>
+            ) : result === null ? (
+                <p className="py-8 text-center text-grey-600">Loading lists…</p>
+            ) : result.items.length === 0 ? (
+                <p id="lists-empty-message" className="py-8 text-center text-grey-600">
+                    No recommendation lists found.
+                </p>
+            ) : (
+                <ul id="list-card-container" aria-label={heading} className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
+                    {result.items.map((list) => (
+                        <ListCard key={list.id} list={list} onOpen={() => navigate(`/lists/${list.id}`)} />
+                    ))}
+                </ul>
+            )}
+
+            {result !== null && (
+                <PageButton page={result.page} pageSize={result.pageSize} total={result.total} onPage={changePage} />
+            )}
+        </section>
     );
 }

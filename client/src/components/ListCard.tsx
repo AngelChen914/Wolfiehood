@@ -9,24 +9,22 @@
  * is a callback prop. It has no idea there is a server.
  */
 import type { KeyboardEvent } from 'react';
-import type { ListMetadata } from '@wolfie-lists/shared';
-import IconButton, { DELETE_GLYPH, DUPLICATE_GLYPH } from './IconButton';
+import type { RecommendationListMetadata } from '@wolfie-lists/shared';
 
 interface ListCardProps {
-    list: ListMetadata;
-    index: number;
+    list: RecommendationListMetadata;
     onOpen: () => void;
-    onDuplicate: () => void;
-    onDelete: () => void;
 }
 
-export default function ListCard({ list, index, onOpen, onDuplicate, onDelete }: ListCardProps) {
-    const subtitle = (list.itemCount === 0)
-        ? 'No items yet'
-        : `${list.completedCount} of ${list.itemCount} completed`;
+function formatDate(date: string): string {
+    return new Intl.DateTimeFormat('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+    }).format(new Date(date));
+}
 
-    /** a card is reachable by keyboard, so it has to be operable by keyboard */
-    function handleKeyDown(event: KeyboardEvent) {
+export default function ListCard({ list, onOpen }: ListCardProps) {
+    function handleKeyDown(event: KeyboardEvent<HTMLLIElement>) {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
         onOpen();
@@ -34,41 +32,54 @@ export default function ListCard({ list, index, onOpen, onDuplicate, onDelete }:
 
     return (
         <li
-            className="list-card group mt-2.5 flex cursor-pointer items-center gap-3
-                       rounded-card border-l-[0.3125rem] border-l-sbu-red bg-sbu-white
-                       px-[0.875rem] py-3.5 shadow-card transition-[box-shadow,transform]
-                       duration-150 first:mt-0 hover:-translate-y-px hover:shadow-card-hover
-                       focus-visible:outline-[0.1875rem] focus-visible:outline-offset-2
-                       focus-visible:outline-sbu-red"
-            data-list-id={list.id}
-            data-index={index}
+            className="group flex cursor-pointer flex-col rounded-card border border-grey-200 bg-sbu-white p-4 shadow-card
+            hover:-translate-y-px hover:shadow-card-hover
+            focus-visible:outline-sbu-red"
             role="button"
             tabIndex={0}
-            aria-label={`Open the list named ${list.name}`}
             onClick={onOpen}
-            onKeyDown={handleKeyDown}>
-
-            <div className="flex min-w-0 flex-1 flex-col">
-                <span className="list-card-title truncate text-[1.125rem] font-bold">
-                    {list.name}
+            onKeyDown={handleKeyDown}
+            aria-label={`Open recommendation list by ${list.owner}`}>
+            <div className="flex items-center justify-between gap-3">
+                <span className="text-[1rem] font-bold text-sbu-black">
+                    {list.publishedAt === null ? 'Draft' : formatDate(list.publishedAt)}
                 </span>
-                <span className="list-card-subtitle text-[0.8125rem] text-grey-500">
-                    {subtitle}
+
+                <span className="text-[0.8rem] text-grey-500">
+                    @{list.owner}
                 </span>
             </div>
 
-            <div className="flex gap-1">
-                <IconButton
-                    action="duplicate-list"
-                    label={`Duplicate the list named ${list.name}`}
-                    glyph={DUPLICATE_GLYPH}
-                    onClick={onDuplicate} />
-                <IconButton
-                    action="delete-list"
-                    label={`Delete the list named ${list.name}`}
-                    glyph={DELETE_GLYPH}
-                    danger
-                    onClick={onDelete} />
+            <p className="mt-3 line-clamp-3 min-h-[3.75rem] text-[0.9rem] text-grey-700">
+                {list.description || 'No description provided.'}
+            </p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+                {list.symbols.length === 0 ? (
+                    <span className="text-[0.8rem] text-grey-500">
+                        No stocks yet
+                    </span>
+                ) : (
+                    <>
+                        {list.symbols.map((symbol) => (
+                            <span key={symbol} className="rounded-control bg-grey-100 px-2.5 py-1 text-[0.8rem] font-semibold">
+                                {symbol}
+                            </span>
+                        ))}
+
+                        {list.itemCount > list.symbols.length && (
+                            <span className="text-[0.8rem] text-grey-500">
+                                + {list.itemCount - list.symbols.length} more
+                            </span>
+                        )}
+                    </>
+                )}
+            </div>
+
+            <div className="mt-4 flex items-center gap-4 border-t border-grey-200 pt-3 text-[0.8rem] text-grey-500">
+                <span>{list.itemCount} stocks</span>
+                <span>{list.likeCount} likes</span>
+                <span>{list.commentCount} comments</span>
             </div>
         </li>
     );
