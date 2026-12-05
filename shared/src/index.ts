@@ -177,3 +177,22 @@ export interface TrendingResponse {
     asOf: string | null;
     items: TrendingRow[];
 }
+
+// investors
+
+export interface InvestorRow {
+    id: string;
+    userName: string;
+    avatarUrl: string | null;
+    rank: number;
+    totalReturn: number | null; 
+    publishedLists: number;
+}
+
+export interface InvestorSearchResult {
+    items: InvestorRow[];
+    total: number;
+    page: number;
+    pageSize: number;
+    viewerRank?: number | null;
+}
