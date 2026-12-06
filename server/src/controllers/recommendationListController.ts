@@ -145,9 +145,11 @@ export async function getRecommendationLists(req: Request, res: Response<Recomme
 }
 
 export async function getRecommendationList(req: Request, res: Response<RecommendationListDTO>) {
-    const id = String(req.params.id);
+    res.json(await loadList(String(req.params.id), req.userId ?? null));
+}
+
+export async function loadList(id: string, userId: string | null): Promise<RecommendationListDTO> {
     if (!UUID.test(id)) throw new HttpError(404, NO_SUCH_LIST);
-    const userId = req.userId ?? null;
 
     const [list] = await query<HeaderRow>(
         `SELECT rl.id, rl.owner_id, u.username, u.avatar_updated_at, rl.description,
@@ -182,7 +184,7 @@ export async function getRecommendationList(req: Request, res: Response<Recommen
         note: row.note
     }));
 
-    res.json({
+    return {
         id: list.id,
         owner: list.username,
         ownerId: list.owner_id,
@@ -196,5 +198,5 @@ export async function getRecommendationList(req: Request, res: Response<Recommen
         isMine: userId !== null && userId === list.owner_id,
         likedByMe: list.liked_by_me,
         items
-    });
+    };
 }

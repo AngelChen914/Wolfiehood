@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { RATING_LABELS, type RecommendationItemDTO } from '@wolfie-lists/shared';
+import { RATING_LABELS, ratingFromScore, type RecommendationItemDTO } from '@wolfie-lists/shared';
 
 interface ItemsTableProps {
     items: RecommendationItemDTO[];
@@ -22,30 +22,35 @@ export default function ItemsTable({ items }: ItemsTableProps) {
                         <th scope="col" className="py-2 pr-3">Symbol</th>
                         <th scope="col" className="pr-3">Name</th>
                         <th scope="col" className="pr-3">Rating</th>
-                        <th scope="col" className="pr-3 text-right">Price</th>
-                        <th scope="col" className="pr-3 text-right">Day</th>
-                        <th scope="col" className="pr-3 text-right">Target</th>
+                        <th scope="col" className="pr-3">Price</th>
+                        <th scope="col" className="pr-3">Day</th>
+                        <th scope="col" className="pr-3">Target</th>
                         <th scope="col">Note</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {items.map((item) => (
-                        <tr key={item.symbol} data-symbol={item.symbol} className="border-b border-grey-100">
-                            <td className="py-2 pr-3 font-bold">
-                                <Link to={`/stocks/${item.symbol}`} className="text-sbu-red no-underline hover:underline">
-                                    {item.symbol}
-                                </Link>
-                            </td>
-                            <td className="pr-3">{item.name}</td>
-                            <td className="pr-3 font-semibold">{RATING_LABELS[item.rating]}</td>
-                            <td className="pr-3 text-right">{money(item.price)}</td>
-                            <td className={`pr-3 text-right ${changeColor(item.dayChangePct)}`}>
-                                {percentage(item.dayChangePct)}
-                            </td>
-                            <td className="pr-3 text-right">{money(item.targetPrice)}</td>
-                            <td className="text-grey-600">{item.note ?? ''}</td>
-                        </tr>
-                    ))}
+                    {items.map((item) => {
+                        const rating = ratingFromScore(item.rating);
+                        return (
+                            <tr key={item.symbol} data-symbol={item.symbol} className="border-b border-grey-100">
+                                <td className="py-2 pr-3 font-bold">
+                                    <Link to={`/stocks/${item.symbol}`} className="text-sbu-red no-underline hover:underline">
+                                        {item.symbol}
+                                    </Link>
+                                </td>
+                                <td className="pr-3">{item.name}</td>
+                                <td className="pr-3 font-semibold">
+                                    {rating === null ? '-' : RATING_LABELS[rating]}
+                                </td>
+                                <td className="pr-3">{money(item.price)}</td>
+                                <td className={`pr-3 ${changeColor(item.dayChangePct)}`}>
+                                    {percentage(item.dayChangePct)}
+                                </td>
+                                <td className="pr-3">{money(item.targetPrice)}</td>
+                                <td className="text-grey-600">{item.note ?? ''}</td>
+                            </tr>
+                        );
+                    })}
                 </tbody>
             </table>
         </div>

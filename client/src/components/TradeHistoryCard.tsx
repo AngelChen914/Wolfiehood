@@ -15,7 +15,7 @@ export default function TradeHistory({ trades, onPage }: { trades: TradePage; on
     return (
         <Panel title="Trade history">
             {trades.total === 0 ? (
-                <p className="py-4 text-center text-grey-500">No trades yet. Your buys and sells will be listed here.</p>) : (
+                <p className="py-4 text-center text-grey-500">No trades yet.</p>) : (
                 <>
                     <div className="overflow-x-auto">
                         <table className="w-full border-collapse text-[0.8rem]">
@@ -45,10 +45,7 @@ export default function TradeHistory({ trades, onPage }: { trades: TradePage; on
                             </tbody>
                         </table>
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[0.75rem] text-grey-500">
-                        <span>{trades.total.toLocaleString()} result{trades.total === 1 ? '' : 's'}</span>
-                        <PageButton page={trades.page} pageSize={trades.pageSize} total={trades.total} onPage={onPage} />
-                    </div>
+                    <PageButton page={trades.page} pageSize={trades.pageSize} total={trades.total} onPage={onPage} />
                 </>
             )}
         </Panel>
