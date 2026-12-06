@@ -102,6 +102,36 @@ export interface RecommendationListPage {
     pageSize: number;
 }
 
+export type RatingValue = -2 | -1 | 0 | 1 | 2;
+
+export const RATING_LABELS: Record<RatingValue, string> = {
+    2: 'Strong Buy',
+    1: 'Buy',
+    0: 'Hold',
+    [-1]: 'Sell',
+    [-2]: 'Strong Sell'
+};
+
+export const RATINGS: readonly RatingValue[] = [2, 1, 0, -1, -2];
+
+export interface RecommendationItemDTO {
+    symbol: string;
+    name: string;
+    rating: RatingValue;
+    price: number | null;
+    dayChangePct: number | null;
+    targetPrice: number | null;
+    note: string | null;
+}
+
+export interface RecommendationListDTO extends Omit<RecommendationListMetadata, 'symbols'> {
+    ownerId: string;
+    ownerAvatarUrl: string | null;
+    isMine: boolean;
+    likedByMe: boolean;
+    items: RecommendationItemDTO[];
+}
+
 /** every error the server sends has this body */
 export interface ErrorBody {
     error: string;

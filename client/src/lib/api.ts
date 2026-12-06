@@ -13,7 +13,7 @@
  * so these relative URLs work unchanged, and the browser sends the login
  * cookie along with each one by itself.
  */
-import type { ErrorBody, ListDTO, ListMetadata, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListMetadata, RecommendationListPage } from '@wolfie-lists/shared';
+import type { ErrorBody, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListDTO, RecommendationListPage } from '@wolfie-lists/shared';
 
 /** thrown for anything that goes wrong talking to the server */
 export class ApiError extends Error {
@@ -108,7 +108,7 @@ export function updateUser(details: { userName: string; sharePortfolio: boolean;
 // recommendation lists
 
 export const getRecommendationLists = (queryString: string) => request<RecommendationListPage>('GET', `/api/lists?${queryString}`);
-export const getRecommendationList = (id: string) => request<RecommendationListMetadata>('GET', `/api/lists/${id}`);
+export const getRecommendationList = (id: string) => request<RecommendationListDTO>('GET', `/api/lists/${id}`);
 
 // markets
 
