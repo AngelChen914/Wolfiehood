@@ -11,8 +11,9 @@
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { ItemValues } from '@/model/listItem';
+import type { RecommendationListDTO, TradeResult } from '@wolfie-lists/shared';
 
-export type ModalName = 'item' | 'confirm' | 'alert';
+export type ModalName = 'item' | 'confirm' | 'alert' | 'trade' | 'addToList' | 'editList';
 
 export interface ItemModalRequest {
     mode: 'create' | 'edit';
@@ -33,6 +34,27 @@ export interface AlertRequest {
     message?: string;
 }
 
+export interface TradeModalRequest {
+    symbol: string;
+    name: string;
+    price: number | null;
+    cash: number;
+    held: number;
+    initialSide: 'buy' | 'sell';
+    onDone: (result: TradeResult) => void;
+}
+
+export interface AddToListModalRequest {
+    symbol: string;
+    onDone: (listId: string) => void;
+}
+
+export interface EditListModalRequest {
+    list: RecommendationListDTO;
+    onSaved: (list: RecommendationListDTO) => void;
+}
+
+
 /**
  * A DISCRIMINATED UNION: every open modal has a name, and the name tells
  * TypeScript which of the three shapes the rest of it has.
@@ -40,12 +62,18 @@ export interface AlertRequest {
 type OpenModal =
     | ({ name: 'item' } & ItemModalRequest)
     | ({ name: 'confirm' } & Required<ConfirmRequest>)
-    | ({ name: 'alert' } & Required<AlertRequest>);
+    | ({ name: 'alert' } & Required<AlertRequest>)
+    | ({ name: 'trade' } & TradeModalRequest)
+    | ({ name: 'addToList' } & AddToListModalRequest)
+    | ({ name: 'editList' } & EditListModalRequest);
 
 interface ModalContextValue {
     itemModal: ItemModalRequest | null;
     confirmModal: Required<ConfirmRequest> | null;
     alertModal: Required<AlertRequest> | null;
+    tradeModal: TradeModalRequest | null;
+    addToListModal: AddToListModalRequest | null;
+    editListModal: EditListModalRequest | null;
     topModal: ModalName | null;
     isAnyModalOpen: boolean;
     openItemModal: (request: ItemModalRequest) => void;
@@ -54,6 +82,12 @@ interface ModalContextValue {
     closeConfirmModal: () => void;
     inform: (request: AlertRequest) => void;
     closeAlertModal: () => void;
+    openTradeModal: (request: TradeModalRequest) => void;
+    closeTradeModal: () => void;
+    openAddToListModal: (request: AddToListModalRequest) => void;
+    closeAddToListModal: () => void;
+    openEditListModal: (request: EditListModalRequest) => void;
+    closeEditListModal: () => void;
 }
 
 const ModalContext = createContext<ModalContextValue | null>(null);
@@ -85,22 +119,37 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     const itemModal = openModals.find((modal) => modal.name === 'item') ?? null;
     const confirmModal = openModals.find((modal) => modal.name === 'confirm') ?? null;
     const alertModal = openModals.find((modal) => modal.name === 'alert') ?? null;
-
+    const tradeModal = openModals.find((modal) => modal.name === 'trade') ?? null;
+    const addToListModal = openModals.find((modal) => modal.name === 'addToList') ?? null;
+    const editListModal = openModals.find((modal) => modal.name === 'editList') ?? null;
+    
     const value: ModalContextValue = {
         itemModal,
         confirmModal,
         alertModal,
+        tradeModal,
+        addToListModal,
+        editListModal,
         topModal: openModals.at(-1)?.name ?? null,
         isAnyModalOpen: openModals.length > 0,
 
-        openItemModal: (request) => show({ name: 'item', ...request }),
+        openItemModal: (request) => show({ ...request, name: 'item' }),
         closeItemModal: () => hide('item'),
 
-        askConfirm: (request) => show({ name: 'confirm', acceptLabel: 'Delete', ...request }),
+        askConfirm: (request) => show({ ...request, name: 'confirm', acceptLabel: 'Delete' }),
         closeConfirmModal: () => hide('confirm'),
 
-        inform: (request) => show({ name: 'alert', title: 'Notice', message: '', ...request }),
-        closeAlertModal: () => hide('alert')
+        inform: (request) => show({ ...request, name: 'alert', title: 'Notice', message: '' }),
+        closeAlertModal: () => hide('alert'),
+
+        openTradeModal: (request) => show({ ...request, name: 'trade' }),
+        closeTradeModal: () => hide('trade'),
+
+        openAddToListModal: (request) => show({ ...request, name: 'addToList' }),
+        closeAddToListModal: () => hide('addToList'),
+
+        openEditListModal: (request) => show({ ...request, name: 'editList' }),
+        closeEditListModal: () => hide('editList')
     };
 
     return <ModalContext.Provider value={value}>{children}</ModalContext.Provider>;

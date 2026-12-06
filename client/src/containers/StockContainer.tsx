@@ -2,26 +2,25 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import type { Portfolio, StockDetail } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
+import { useModals } from '@/context/ModalContext';
 import { useSession } from '@/context/SessionContext';
 import Panel from '@/components/Panel';
 import StockHeader from '@/components/StockHeader';
+import StatsCard from '@/components/StatsCard';
 import ReturnsCard from '@/components/ReturnsCard';
 import FundamentalsCard from '@/components/FundamentalsCard';
 import RatingsCard from '@/components/RatingsCard';
-import CommentsContainer from '@/components/CommentsContainer';
-import TradeModal from '@/components/modals/TradeModal';
-import AddToListModal from '@/components/modals/AddToListModal';
-import StatsCard from '@/components/StatsCard';
+import CommentsContainer from './CommentsContainer';
 
 export default function StockContainer() {
     const { symbol = '' } = useParams();
     const navigate = useNavigate();
     const { user } = useSession();
+    const { openTradeModal, openAddToListModal } = useModals();
     const loggedIn = Boolean(user);
     const [stock, setStock] = useState<StockDetail | null>(null);
     const [error, setError] = useState<api.ApiError | null>(null);
     const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
-    const [dialog, setDialog] = useState<'trade' | 'list' | null>(null);
 
     useEffect(() => {
         let ignore = false;
@@ -53,13 +52,24 @@ export default function StockContainer() {
     }
     if (stock === null) return <p className="text-grey-500">Loading...</p>;
 
-    const held = portfolio?.positions.find((p) => p.symbol === stock.symbol)?.shares ?? 0;
+    function requestTrade(current: StockDetail, account: Portfolio) {
+        openTradeModal({
+            symbol: current.symbol, name: current.name, price: current.price,
+            cash: account.cash,
+            held: account.positions.find((p) => p.symbol === current.symbol)?.shares ?? 0,
+            initialSide: 'buy',
+            onDone: () => navigate('/portfolio')
+        });
+    }
+
     const actions = loggedIn ? (
         <>
-            <button type="button" disabled={portfolio === null} onClick={() => setDialog('trade')} className="rounded-control bg-sbu-red px-4 py-1.5 text-[0.75rem] font-semibold text-sbu-white hover:bg-sbu-red-dark disabled:opacity-50">
+            <button type="button" disabled={portfolio === null} onClick={() => { if (portfolio) requestTrade(stock, portfolio); }} 
+                    className="rounded-control bg-sbu-red px-4 py-1.5 text-[0.75rem] font-semibold text-sbu-white hover:bg-sbu-red-dark disabled:opacity-50">
                 Trade
             </button>
-            <button type="button" onClick={() => setDialog('list')} className="rounded-control border border-grey-500 bg-sbu-white px-4 py-1.5 text-[0.75rem] font-semibold hover:bg-grey-100">
+            <button type="button" onClick={() => openAddToListModal({ symbol: stock.symbol, onDone: (listId) => navigate(`/lists/${listId}`) })} 
+                    className="rounded-control border border-grey-500 bg-sbu-white px-4 py-1.5 text-[0.75rem] font-semibold hover:bg-grey-100">
                 Add to List
             </button>
         </>
@@ -82,13 +92,6 @@ export default function StockContainer() {
             </div>
 
             <CommentsContainer target={{ kind: 'stock', symbol: stock.symbol }} />
-
-            {dialog === 'trade' && portfolio && (
-                <TradeModal symbol={stock.symbol} name={stock.name} price={stock.price} cash={portfolio.cash} held={held} initialSide="buy" onClose={() => setDialog(null)} onDone={() => navigate('/portfolio')} />
-            )}
-            {dialog === 'list' && (
-                <AddToListModal symbol={stock.symbol} onClose={() => setDialog(null)} onDone={(listId) => navigate(`/lists/${listId}`)} />
-            )}
         </div>
     );
 }

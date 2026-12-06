@@ -10,11 +10,19 @@ import { useModals } from '@/context/ModalContext';
 import AlertModal from './AlertModal';
 import ConfirmModal from './ConfirmModal';
 import ItemModal from './ItemModal';
+import TradeModal from './TradeModal';
+import AddToListModal from './AddToListModal';
+// import EditListModal from './EditListModal';
+
+// todo: add editListModal
 
 /** the two modals that can be shown from any page */
 export default function ModalLayer() {
     return (
         <>
+            <TradeModal />
+            <AddToListModal />
+            {/* <EditListModal /> */}
             <ConfirmModal />
             <AlertModal />
         </>

@@ -6,7 +6,7 @@ import { useSession } from '@/context/SessionContext';
 import Panel from '@/components/Panel';
 import CommentEditor from '@/components/CommentEditor';
 import CommentItem from '@/components/CommentItem';
-import ConfirmDeleteCommentModal from './modals/ConfirmDeleteModal';
+import { useModals } from '@/context/ModalContext';
 
 export default function CommentsContainer({ target }: { target: api.CommentTarget }) {
     const { user } = useSession();
@@ -19,8 +19,8 @@ export default function CommentsContainer({ target }: { target: api.CommentTarge
     const [page, setPage] = useState(1);
     const [error, setError] = useState<string | null>(null);
     const [loadingMore, setLoadingMore] = useState(false);
-    const [deleting, setDeleting] = useState<ReplyDTO | null>(null);
     const [version, setVersion] = useState(0);
+    const { askConfirm } = useModals();
 
     useEffect(() => {
         let ignore = false;
@@ -42,6 +42,17 @@ export default function CommentsContainer({ target }: { target: api.CommentTarge
             setLoadingMore(false);
         }
     }
+
+    function confirmDelete(comment: ReplyDTO) {
+    const hasReplies = items?.find((c) => c.id === comment.id)?.replies.length ? true : false;
+
+    askConfirm({
+        title: 'Delete comment?',
+        message: hasReplies ? 'Do you want to delete this comment and its replies?' : 'Do you want to delete this comment?',
+        acceptLabel: 'Delete',
+        onAccept: () => remove(comment)
+    });
+}
 
     function patch(id: string, change: Partial<ReplyDTO>) {
         setItems((list) => list && list.map((c) => c.id === id ? { ...c, ...change } : { ...c, replies: c.replies.map((r) => (r.id === id ? { ...r, ...change } : r)) }));
@@ -76,7 +87,6 @@ export default function CommentsContainer({ target }: { target: api.CommentTarge
         const wasTopLevel = items?.some((c) => c.id === comment.id) ?? false;
         setItems((list) => list && list.filter((c) => c.id !== comment.id).map((c) => ({ ...c, replies: c.replies.filter((r) => r.id !== comment.id) })));
         if (wasTopLevel) setTotal((t) => Math.max(0, t - 1));
-        setDeleting(null);
     }
 
     return (
@@ -108,7 +118,7 @@ export default function CommentsContainer({ target }: { target: api.CommentTarge
                 <ul className="m-0 mt-3 flex flex-col p-0">
                     {items.map((c) => (
                         <div key={c.id} className="border-t border-grey-100 py-3 first:border-t-0">
-                            <CommentItem comment={c} viewerId={viewerId} onLike={like} onEdit={edit} onDelete={setDeleting} onReply={reply} />
+                            <CommentItem comment={c} viewerId={viewerId} onLike={like} onEdit={edit} onDelete={confirmDelete} onReply={reply} />
                         </div>
                     ))}
                 </ul>
@@ -119,8 +129,6 @@ export default function CommentsContainer({ target }: { target: api.CommentTarge
                     {loadingMore ? 'Loading' : 'Show more comments'}
                 </button>
             )}
-
-            {deleting && (<ConfirmDeleteCommentModal hasReplies={items?.find((c) => c.id === deleting.id)?.replies.length ? true : false} onConfirm={() => remove(deleting)} onClose={() => setDeleting(null)} />)}
         </Panel>
     );
 }

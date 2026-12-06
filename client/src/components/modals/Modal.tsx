@@ -189,6 +189,14 @@ function Message({ children }: { children: ReactNode }) {
     return <p id={`${id}-message`} className="m-0 p-5 text-grey-700">{children}</p>;
 }
 
+function Body({ scroll = false, children }: { scroll?: boolean; children: ReactNode }) {
+    return (
+        <div className={`flex flex-col gap-4 p-5 ${scroll ? 'max-h-[30rem] overflow-y-auto' : ''}`}>
+            {children}
+        </div>
+    );
+}
+
 function Footer({ children }: { children: ReactNode }) {
     return (
         <div className="flex items-center gap-2 rounded-b-modal border-t border-grey-200
@@ -239,4 +247,4 @@ function Button({ id, variant = 'secondary', disabled, title, onClick, ref, chil
 }
 
 // the pieces hang off Modal itself, so one import brings the whole family
-export default Object.assign(Modal, { Header, Message, Footer, Button });
+export default Object.assign(Modal, { Header, Message, Body, Footer, Button });
