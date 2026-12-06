@@ -1,8 +1,12 @@
 import type { Request, Response } from 'express';
-import type { RecommendationListPage } from '@wolfie-lists/shared';
+import type { RecommendationListPage, RatingValue, RecommendationItemDTO, RecommendationListDTO } from '@wolfie-lists/shared';
 import { query } from '../db';
+import { HttpError } from '../middleware/errorHandlers';
+import { avatarUrl } from '../dto/userDTO';
 
 const PAGE_SIZE = 10;
+const NO_SUCH_LIST = 'There is no list with that id.';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface ListRow {
     id: string;
@@ -14,6 +18,30 @@ interface ListRow {
     commentCount: number;
     publishedAt: string | null;
     updatedAt: string;
+}
+
+interface HeaderRow {
+    id: string;
+    owner_id: string;
+    username: string;
+    avatar_updated_at: Date | null;
+    description: string;
+    published_at: Date | null;
+    updated_at: Date;
+    item_count: number;
+    like_count: number;
+    comment_count: number;
+    liked_by_me: boolean;
+}
+
+interface ItemRow {
+    symbol: string;
+    name: string;
+    rating: number;
+    price: string | null;
+    day_change_pct: string | null;
+    target_price: string | null;
+    note: string | null;
 }
 
 const SORTS: Record<string, string> = {
@@ -28,6 +56,8 @@ const SORTS: Record<string, string> = {
     stocks_desc: 'item_count DESC',
     stocks_asc: 'item_count ASC'
 };
+
+const toNumber = (value: string | null): number | null => (value === null ? null : Number(value));
 
 function escapeLike(text: string): string {
     return text.replace(/[\\%_]/g, '\\$&');
@@ -112,4 +142,59 @@ export async function getRecommendationLists(req: Request, res: Response<Recomme
     );
 
     res.json({ items: rows, total: count.total, page, pageSize: PAGE_SIZE });
+}
+
+export async function getRecommendationList(req: Request, res: Response<RecommendationListDTO>) {
+    const id = String(req.params.id);
+    if (!UUID.test(id)) throw new HttpError(404, NO_SUCH_LIST);
+    const userId = req.userId ?? null;
+
+    const [list] = await query<HeaderRow>(
+        `SELECT rl.id, rl.owner_id, u.username, u.avatar_updated_at, rl.description,
+                rl.published_at, rl.updated_at,
+                (SELECT count(*) FROM recommendation_items WHERE list_id = rl.id)::int AS item_count,
+                (SELECT count(*) FROM list_likes WHERE list_id = rl.id)::int AS like_count,
+                (SELECT count(*) FROM comments WHERE recommendation_list = rl.id)::int AS comment_count,
+                ($2::uuid IS NOT NULL AND EXISTS (SELECT 1 FROM list_likes WHERE list_id = rl.id AND owner_id = $2::uuid)) AS liked_by_me
+           FROM recommendation_lists rl
+           JOIN users u ON u.id = rl.owner_id
+           WHERE rl.id = $1 AND (rl.published_at IS NOT NULL OR rl.owner_id = $2::uuid)`,
+        [id, userId]);
+    if (list === undefined) throw new HttpError(404, NO_SUCH_LIST);
+
+    const rows = await query<ItemRow>(
+        `SELECT ri.stock AS symbol, s.stock_name AS name, ri.rating,
+                t.stock_close AS price, t.day_change_pct, ri.target_price, ri.note
+            FROM recommendation_items ri
+            JOIN stocks s ON s.symbol = ri.stock
+            LEFT JOIN stats t ON t.symbol = ri.stock
+            WHERE ri.list_id = $1
+            ORDER BY ri.position`,
+        [list.id]);
+
+    const items: RecommendationItemDTO[] = rows.map((row) => ({
+        symbol: row.symbol,
+        name: row.name,
+        rating: row.rating as RatingValue,
+        price: toNumber(row.price),
+        dayChangePct: toNumber(row.day_change_pct),
+        targetPrice: toNumber(row.target_price),
+        note: row.note
+    }));
+
+    res.json({
+        id: list.id,
+        owner: list.username,
+        ownerId: list.owner_id,
+        ownerAvatarUrl: avatarUrl(list.owner_id, list.avatar_updated_at),
+        description: list.description,
+        itemCount: list.item_count,
+        likeCount: list.like_count,
+        commentCount: list.comment_count,
+        publishedAt: list.published_at === null ? null : list.published_at.toISOString(),
+        updatedAt: list.updated_at.toISOString(),
+        isMine: userId !== null && userId === list.owner_id,
+        likedByMe: list.liked_by_me,
+        items
+    });
 }

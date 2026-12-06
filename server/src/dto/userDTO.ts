@@ -23,14 +23,16 @@ export interface UserRow {
 /** the columns toUserJSON reads, for a SELECT or a RETURNING */
 export const USER_COLUMNS = 'id, email, username, is_public, avatar_updated_at';
 
+export function avatarUrl(id: string, updatedAt: Date | null): string | null {
+    return updatedAt ? `/api/users/${id}/avatar?v=${updatedAt.getTime()}` : null;
+}
+
 export function toUserJSON(row: UserRow): UserDTO {
     return {
         id: row.id,
         email: row.email,
         userName: row.username,
         sharePortfolio: row.is_public,
-        avatarUrl: row.avatar_updated_at
-            ? `/api/users/${row.id}/avatar?v=${row.avatar_updated_at.getTime()}`
-            : null
+        avatarUrl: avatarUrl(row.id, row.avatar_updated_at)
     };
 }
