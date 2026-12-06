@@ -1,3 +1,5 @@
+import PortfolioContainer from '@/containers/PortfolioContainer';
+
 export default function PortfolioPage() {
-    return <div>Portfolio</div>;
+    return <PortfolioContainer />;
 }

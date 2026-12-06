@@ -13,7 +13,7 @@
  * so these relative URLs work unchanged, and the browser sends the login
  * cookie along with each one by itself.
  */
-import type { ErrorBody, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListDTO, RecommendationListPage } from '@wolfie-lists/shared';
+import type { ErrorBody, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListDTO, RecommendationListPage, Portfolio, TradeRecord, TradePage, TradeRequest, TradeResult, } from '@wolfie-lists/shared';
 
 /** thrown for anything that goes wrong talking to the server */
 export class ApiError extends Error {
@@ -136,3 +136,10 @@ export const getTrending = async (): Promise<TrendingResponse> => ({
 // investors
 
 export const getInvestors = (queryString: string) => request<InvestorSearchResult>('GET', `/api/investors?${queryString}`);
+
+// portfolio and trading
+
+export const getPortfolio = () => request<Portfolio>('GET', '/api/portfolio');
+export const getTrades = (page: number) => request<TradePage>('GET', `/api/portfolio/trades?page=${page}`);
+export const placeTrade = (trade: TradeRequest) => request<TradeResult>('POST', '/api/trades', trade);
+export const resetPortfolio = () => request<Portfolio>('POST', '/api/portfolio/reset');

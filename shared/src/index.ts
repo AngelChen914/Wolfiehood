@@ -237,3 +237,24 @@ export interface InvestorSearchResult {
     pageSize: number;
     viewerRank?: number | null;
 }
+
+export interface TradeRequest { symbol: string; side: 'buy' | 'sell'; shares: number; }
+
+export interface TradeRecord {
+    id: number; executedAt: string; priceDate: string;
+    side: 'buy' | 'sell'; symbol: string; shares: number; price: number; total: number;
+}
+
+export interface TradePage { items: TradeRecord[]; total: number; page: number; pageSize: number; }
+
+export interface Position {
+    symbol: string; name: string; shares: number; avgCost: number;
+    price: number | null; dayChangePct: number | null; value: number | null; gainPct: number | null;
+}
+
+export interface Portfolio {
+    asOf: string | null; startingCash: number; cash: number;
+    holdingsValue: number; equity: number; totalReturn: number; positions: Position[];
+}
+
+export interface TradeResult { trade: TradeRecord; portfolio: Portfolio; }
