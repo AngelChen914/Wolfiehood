@@ -66,6 +66,12 @@ export interface UserDTO {
     avatarUrl: string | null;
 }
 
+export interface UserSummary {
+    id: string;
+    userName: string;
+    avatarUrl: string | null;
+}
+
 /** one row of a list. Dates are YYYY-MM-DD strings. */
 export interface ItemDTO {
     id: string;
@@ -238,6 +244,20 @@ export interface InvestorSearchResult {
     viewerRank?: number | null;
 }
 
+export type Holding = Position;
+
+export interface InvestorProfile {
+    id: string;
+    userName: string;
+    avatarUrl: string | null;
+    rank: number;
+    isPrivate: boolean;
+    totalReturn: number | null;
+    equity: number | null;
+    holdings: Holding[] | null;
+    publishedLists: number;
+}
+
 export interface TradeRequest { symbol: string; side: 'buy' | 'sell'; shares: number; }
 
 export interface TradeRecord {
@@ -258,3 +278,29 @@ export interface Portfolio {
 }
 
 export interface TradeResult { trade: TradeRecord; portfolio: Portfolio; }
+
+export interface ListSummary {
+    id: string;
+    owner: UserSummary;
+    publishedAt: string | null;
+    updatedAt: string;
+    description: string;
+    firstSymbols: string[];
+    stockCount: number;
+    likeCount: number;
+    commentCount: number;
+}
+
+export interface ListSearchResult {
+    items: ListSummary[];
+    total: number;
+    page: number;
+    pageSize: number;
+}
+
+export interface DraftSummary {
+    id: string;
+    updatedAt: string;
+    stockCount: number;
+    containsSymbol: boolean;
+}
