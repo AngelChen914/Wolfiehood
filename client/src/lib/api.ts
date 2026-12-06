@@ -118,20 +118,7 @@ export const getOverview = () => request<MarketOverview>('GET', '/api/overview')
 
 // trending
 
-// export const getTrending = () => request<TrendingResponse>('GET', '/api/trending');
-export const getTrending = async (): Promise<TrendingResponse> => ({
-    asOf: '2026-12-03',
-    items: Array.from({ length: 25 }, (_, i) => ({
-        rank: i + 1,
-        symbol: 'AAPL',
-        score: 100 - i,
-        investors: 50 - i,
-        bullish: 50 - i,
-        bearish: i,
-        price: 100,
-        dayChangePct: 0.005 
-    }))
-});
+export const getTrending = () => request<TrendingResponse>('GET', '/api/trending');
 
 // investors
 
