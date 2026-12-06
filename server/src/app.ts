@@ -29,6 +29,7 @@ import cookieParser from 'cookie-parser';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
 import stockRoutes from './routes/marketRoutes';
+import trendingRoutes from './routes/trendingRoutes';
 import { requestLogger } from './middleware/requestLogger';
 import { errorHandler, notFound } from './middleware/errorHandlers';
 import { optionalAuthenticate } from './middleware/authenticate';
@@ -49,6 +50,7 @@ export function createApp({ logRequests = true } = {}) {
     app.use('/api/auth', authRoutes);
     app.use('/api',stockRoutes);
     app.use('/api/users', userRoutes);
+    app.use('/api/trending', trendingRoutes);
     app.use('/api/lists', optionalAuthenticate, recommendationListRoutes);
 
     app.use(notFound);
