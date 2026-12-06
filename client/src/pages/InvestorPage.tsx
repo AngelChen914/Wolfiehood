@@ -1,3 +1,5 @@
-export default function InvestorPage() {
-    return <div>Investor</div>;
+import InvestorContainer from '@/containers/InvestorContainer';
+
+export default function InvestorsPage() {
+    return <InvestorContainer />;
 }
