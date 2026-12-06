@@ -270,7 +270,7 @@ export interface InvestorProfile {
 export interface TradeRequest { symbol: string; side: 'buy' | 'sell'; shares: number; }
 
 export interface TradeRecord {
-    id: number; executedAt: string; priceDate: string;
+    id: string; executedAt: string; priceDate: string;
     side: 'buy' | 'sell'; symbol: string; shares: number; price: number; total: number;
 }
 

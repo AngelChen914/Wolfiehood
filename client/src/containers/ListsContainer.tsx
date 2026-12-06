@@ -14,8 +14,8 @@ const SORTS: Array<[value: string, label: string]> = [
     ['likes_asc', 'Likes (Lo-Hi)'],
     ['comments_desc', 'Comments (Hi-Lo)'],
     ['comments_asc', 'Comments (Lo-Hi)'],
-    ['owner_asc', 'Owner (A-Z)'],
-    ['owner_desc', 'Owner (Z-A)'],
+    ['owner_asc', 'User name (A-Z)'],
+    ['owner_desc', 'User name (Z-A)'],
     ['stocks_desc', 'Number of stocks (Hi-Lo)'],
     ['stocks_asc', 'Number of stocks (Lo-Hi)']
 ];
