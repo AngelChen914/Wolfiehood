@@ -2,22 +2,19 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Portfolio, Position, TradePage } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
-import { shortDate } from '@/lib/format';
+import { money, shortDate } from '@/lib/format';
 import SummaryCards from '@/components/SummaryCards';
 import PositionsTable from '@/components/PositionsTable';
 import TradeHistory from '@/components/TradeHistoryCard';
-import TradeModal from '@/components/modals/TradeModal';
-import ConfirmResetModal from '@/components/modals/ConfirmResetModal';
-
-type Dialog = { kind: 'sell'; position: Position } | { kind: 'reset' } | null;
+import { useModals } from '@/context/ModalContext';
 
 export default function PortfolioContainer() {
+    const { openTradeModal, askConfirm, inform } = useModals();
     const [params, setParams] = useSearchParams();
     const page = Math.max(1, Number(params.get('page')) || 1);
     const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
     const [trades, setTrades] = useState<TradePage | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const [dialog, setDialog] = useState<Dialog>(null);
     const [version, setVersion] = useState(0);
 
     useEffect(() => {
@@ -40,9 +37,25 @@ export default function PortfolioContainer() {
 
     function changed(fresh: Portfolio) {
         setPortfolio(fresh);
-        setDialog(null);
         goToPage(1);
         setVersion((v) => v + 1);
+    }
+
+    function requestSell(position: Position, cash: number) {
+        openTradeModal({
+            symbol: position.symbol, name: position.name, price: position.price,
+            cash, held: position.shares, initialSide: 'sell',
+            onDone: (result) => changed(result.portfolio)
+        });
+    }
+
+    function requestReset(startingCash: number) {
+        askConfirm({
+            title: 'Start Over?',
+            message: `This erases all of your positions and trades and puts your cash back to ${money(startingCash)}.`,
+            acceptLabel: 'Start Over',
+            onAccept: () => {api.resetPortfolio().then(changed).catch((e: Error) => inform({ title: 'Could Not Start Over', message: e.message }));}
+        });
     }
 
     if (error) return <p role="alert" className="text-sbu-red">{error}</p>;
@@ -56,24 +69,15 @@ export default function PortfolioContainer() {
                 <h1 className="m-0 text-[1.5rem] font-bold">My Portfolio</h1>
                 <span className="text-[0.8rem] text-grey-500">
                     {portfolio.asOf ? `Simulated money, valued at the close on ${shortDate(portfolio.asOf)}. ` : 'No prices have been imported yet. '}
-                    <button type="button" onClick={() => setDialog({ kind: 'reset' })} className="border-0 bg-transparent p-0 text-[0.8rem] text-sbu-red underline">
+                    <button type="button" onClick={() => requestReset(portfolio.startingCash)} className="border-0 bg-transparent p-0 text-[0.8rem] text-sbu-red underline">
                         Start over
                     </button>
                 </span>
             </div>
 
             <SummaryCards portfolio={portfolio} />
-            <PositionsTable positions={portfolio.positions} onSell={(position) => setDialog({ kind: 'sell', position })} />
+            <PositionsTable positions={portfolio.positions} onSell={(position) => requestSell(position, portfolio.cash)} />
             <TradeHistory trades={trades} onPage={goToPage} />
-
-            {dialog?.kind === 'sell' && (
-                <TradeModal symbol={dialog.position.symbol} name={dialog.position.name} price={dialog.position.price} 
-                            cash={portfolio.cash} held={dialog.position.shares} initialSide="sell"
-                            onClose={() => setDialog(null)} onDone={(result) => changed(result.portfolio)} />
-            )}
-            {dialog?.kind === 'reset' && (
-                <ConfirmResetModal onClose={() => setDialog(null)} onDone={changed} />
-            )}
         </div>
     );
 }
