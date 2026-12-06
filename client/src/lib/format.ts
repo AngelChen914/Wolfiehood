@@ -23,6 +23,12 @@ export function compress(value: number | null | undefined): string {
     return String(Math.round(value));
 }
 
+// power of tens part.2
+export function big(value: number | null | undefined): string {
+    if (value === null || value === undefined) return '-';
+    return `${value < 0 ? '-' : ''}$${compress(Math.abs(value))}`;
+}
+
 // color dor gain or loss
 export function color(fraction: number | null | undefined): string {
     if (fraction === null || fraction === undefined) return 'text-grey-500';

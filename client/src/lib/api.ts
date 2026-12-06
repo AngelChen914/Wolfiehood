@@ -13,7 +13,7 @@
  * so these relative URLs work unchanged, and the browser sends the login
  * cookie along with each one by itself.
  */
-import type { ErrorBody, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListDTO, RecommendationListPage, Portfolio, TradeRecord, TradePage, TradeRequest, TradeResult, ListSearchResult, InvestorProfile, } from '@wolfie-lists/shared';
+import type { ErrorBody, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListDTO, RecommendationListPage, Portfolio, TradeRecord, TradePage, TradeRequest, TradeResult, ListSearchResult, InvestorProfile, DraftSummary, ListSummary, LikeState, CommentDTO, CommentPage, CommentSort, Rating, ReplyDTO, StockDetail, Holding, } from '@wolfie-lists/shared';
 
 /** thrown for anything that goes wrong talking to the server */
 export class ApiError extends Error {
@@ -117,32 +117,40 @@ export const getSectors = () => request <string[]>('GET','/api/sectors');
 export const getOverview = () => request<MarketOverview>('GET', '/api/overview');
 
 // trending
-
-// export const getTrending = () => request<TrendingResponse>('GET', '/api/trending');
-export const getTrending = async (): Promise<TrendingResponse> => ({
-    asOf: '2026-12-03',
-    items: Array.from({ length: 25 }, (_, i) => ({
-        rank: i + 1,
-        symbol: 'AAPL',
-        score: 100 - i,
-        investors: 50 - i,
-        bullish: 50 - i,
-        bearish: i,
-        price: 100,
-        dayChangePct: 0.005 
-    }))
-});
+export const getTrending = () => request<TrendingResponse>('GET', '/api/trending');
 
 // investors
-
 export const getInvestors = (queryString: string) => request<InvestorSearchResult>('GET', `/api/investors?${queryString}`);
 
 // portfolio and trading
-
 export const getPortfolio = () => request<Portfolio>('GET', '/api/portfolio');
 export const getTrades = (page: number) => request<TradePage>('GET', `/api/portfolio/trades?page=${page}`);
 export const placeTrade = (trade: TradeRequest) => request<TradeResult>('POST', '/api/trades', trade);
 export const resetPortfolio = () => request<Portfolio>('POST', '/api/portfolio/reset');
 
-export const searchLists = (queryString: string) => request<ListSearchResult>('GET', `/api/lists?${queryString}`);
+// investor 
 export const getInvestor = (id: string) => request<InvestorProfile>('GET', `/api/investors/${encodeURIComponent(id)}`);
+
+// stock page
+export const getStock = (symbol: string) => request<StockDetail>('GET', `/api/stocks/${encodeURIComponent(symbol)}`);
+export const searchLists = (queryString: string) => request<ListSearchResult>('GET', `/api/lists?${queryString}`);
+
+
+//  comments
+export type CommentTarget = { kind: 'stock'; symbol: string } | { kind: 'list'; listId: string };
+
+const commentsUrl = (t: CommentTarget) => t.kind === 'stock' ? `/api/stocks/${encodeURIComponent(t.symbol)}/comments` : `/api/lists/${t.listId}/comments`;
+
+export const getComments = (target: CommentTarget, sort: CommentSort, page: number) => request<CommentPage>('GET', `${commentsUrl(target)}?sort=${sort}&page=${page}`);
+export const postComment = (target: CommentTarget, body: string) => request<CommentDTO>('POST', commentsUrl(target), { body });
+export const replyToComment = (id: string, body: string) => request<ReplyDTO>('POST', `/api/comments/${id}/replies`, { body });
+export const editComment = (id: string, body: string) => request<ReplyDTO>('PATCH', `/api/comments/${id}`, { body });
+export const deleteComment = (id: string) => request<null>('DELETE', `/api/comments/${id}`);
+export const likeComment = (id: string) => request<LikeState>('PUT', `/api/comments/${id}/like`);
+export const unlikeComment = (id: string) => request<LikeState>('DELETE', `/api/comments/${id}/like`);
+
+export const listUserDrafts = (symbol?: string) => request<DraftSummary[]>('GET', `/api/users/self/drafts${symbol ? `?symbol=${encodeURIComponent(symbol)}` : ''}`);
+
+export const createDraft = (symbol: string, rating: Rating) => request<ListSummary>('POST', '/api/lists', { symbol, rating });
+
+export const addListItem = (listId: string, symbol: string, rating: Rating) => request<ListSummary>('POST', `/api/lists/${listId}/items`, { symbol, rating });

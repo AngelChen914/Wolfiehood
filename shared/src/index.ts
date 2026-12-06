@@ -108,17 +108,30 @@ export interface RecommendationListPage {
     pageSize: number;
 }
 
-export type RatingValue = -2 | -1 | 0 | 1 | 2;
+// ratings
 
-export const RATING_LABELS: Record<RatingValue, string> = {
-    2: 'Strong Buy',
-    1: 'Buy',
-    0: 'Hold',
-    [-1]: 'Sell',
-    [-2]: 'Strong Sell'
+export type Rating = 'STRONG_BUY' | 'BUY' | 'HOLD' | 'SELL' | 'STRONG_SELL';
+
+export const RATINGS: readonly Rating[] = ['STRONG_BUY', 'BUY', 'HOLD', 'SELL', 'STRONG_SELL'];
+
+export const RATING_LABELS: Record<Rating, string> = {
+    STRONG_BUY: 'Strong Buy', BUY: 'Buy', HOLD: 'Hold', SELL: 'Sell', STRONG_SELL: 'Strong Sell'
 };
 
-export const RATINGS: readonly RatingValue[] = [2, 1, 0, -1, -2];
+export type RatingValue = -2 | -1 | 0 | 1 | 2;
+
+/** what each rating is worth in the Trending score, and the integer the database stores */
+export const RATING_SCORES: Record<Rating, RatingValue> = {
+    STRONG_BUY: 2, BUY: 1, HOLD: 0, SELL: -1, STRONG_SELL: -2
+};
+
+/** the reverse: a stored integer back to a rating */
+export function ratingFromScore(score: number): Rating | null {
+    return RATINGS.find((r) => RATING_SCORES[r] === score) ?? null;
+}
+
+export const isBullish = (r: Rating) => RATING_SCORES[r] > 0;   // Buy or Strong Buy
+export const isBearish = (r: Rating) => RATING_SCORES[r] < 0;   // Sell or Strong Sell
 
 export interface RecommendationItemDTO {
     symbol: string;
@@ -146,13 +159,9 @@ export interface ErrorBody {
 
 // markets 
 
-export const STOCK_SORTS = [
-    'symbol_asc', 'symbol_desc', 'name_asc', 'name_desc', 'price_desc', 'price_asc',
-    'change_desc', 'change_asc', 'volume_desc', 'volume_asc'
-] as const;
+export const STOCK_SORTS = ['symbol_asc', 'symbol_desc', 'name_asc', 'name_desc', 'price_desc', 'price_asc', 'change_desc', 'change_asc', 'volume_desc', 'volume_asc'] as const;
 
 export type StockSort = (typeof STOCK_SORTS)[number];
-
 export const INDEX_CODES = ['SP500', 'DOW30', 'NASDAQ'] as const;
 export type IndexCode = (typeof INDEX_CODES)[number];
 
@@ -208,7 +217,6 @@ export interface MarketOverview {
 }
 
 // trending
-
 export interface TrendingRow {
     rank: number;
     symbol: string;
@@ -226,7 +234,6 @@ export interface TrendingResponse {
 }
 
 // investors
-
 export interface InvestorRow {
     id: string;
     userName: string;
@@ -244,6 +251,7 @@ export interface InvestorSearchResult {
     viewerRank?: number | null;
 }
 
+// Investor
 export type Holding = Position;
 
 export interface InvestorProfile {
@@ -258,6 +266,7 @@ export interface InvestorProfile {
     publishedLists: number;
 }
 
+// Trade + Portfolio
 export interface TradeRequest { symbol: string; side: 'buy' | 'sell'; shares: number; }
 
 export interface TradeRecord {
@@ -278,6 +287,97 @@ export interface Portfolio {
 }
 
 export interface TradeResult { trade: TradeRecord; portfolio: Portfolio; }
+
+// comments 
+export type CommentSort = 'newest' | 'liked';
+
+export interface ReplyDTO {
+    id: string;
+    author: UserSummary;
+    body: string;
+    createdAt: string;
+    editedAt: string | null;
+    likeCount: number;
+    likedByMe: boolean;
+}
+
+export interface CommentDTO extends ReplyDTO {
+    replies: ReplyDTO[];
+}
+
+export interface CommentPage {
+    items: CommentDTO[];
+    total: number;
+    page: number;
+    pageSize: number;
+}
+
+export interface LikeState {
+    liked: boolean;
+    likeCount: number;
+}
+
+
+// stock page
+export interface StockStats {
+    open?: number | null;
+    dayHigh?: number | null;
+    dayLow?: number | null;
+    volume?: number | null;
+    week52High?: number | null;
+    week52Low?: number | null;
+    avgVolume?: number | null;
+    marketCap?: number | null;
+    peRatio?: number | null;
+}
+
+export interface StockReturns {
+    w1?: number | null;
+    m1?: number | null;
+    m3?: number | null;
+    m6?: number | null;
+    y1?: number | null;
+}
+
+export interface Fundamentals {
+    fiscalYear: number;
+    revenue?: number | null;
+    netIncome?: number | null;
+    epsDiluted?: number | null;
+    totalAssets?: number | null;
+    totalLiabilities?: number | null;
+    equity?: number | null;
+}
+
+export interface RatingSummary {
+    total: number;
+    counts: Record<Rating, number>;
+    averageTarget: number | null;
+}
+
+export interface StockDetail {
+    symbol: string;
+    name: string;
+    exchange: string;
+    type: 'stock' | 'etf';
+    sector: string | null;
+    indexes: IndexCode[];
+    asOf: string | null;
+    price: number | null;
+    change: number | null;
+    dayChangePct: number | null;
+    stats: StockStats;
+    returns: StockReturns;
+    fundamentals: Fundamentals | null;
+    ratings: RatingSummary;
+    commentCount: number;
+}
+
+export interface UserSummary {
+    id: string;
+    userName: string;
+    avatarUrl: string | null;
+}
 
 export interface ListSummary {
     id: string;
@@ -304,3 +404,4 @@ export interface DraftSummary {
     stockCount: number;
     containsSymbol: boolean;
 }
+
