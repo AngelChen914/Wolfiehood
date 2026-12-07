@@ -4,12 +4,12 @@ import type { Portfolio, StockDetail } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { useModals } from '@/context/ModalContext';
 import { useSession } from '@/context/SessionContext';
-import Panel from '@/components/Panel';
-import StockHeader from '@/components/StockHeader';
-import StatsCard from '@/components/StatsCard';
-import ReturnsCard from '@/components/ReturnsCard';
-import FundamentalsCard from '@/components/FundamentalsCard';
-import RatingsCard from '@/components/RatingsCard';
+import Panel from '@/components/common/Panel';
+import StockHeader from '@/components/stock/StockHeader';
+import StatsCard from '@/components/stock/StatsCard';
+import ReturnsCard from '@/components/stock/ReturnsCard';
+import FundamentalsCard from '@/components/stock/FundamentalsCard';
+import RatingsCard from '@/components/stock/RatingsCard';
 import CommentsContainer from './CommentsContainer';
 
 export default function StockContainer() {

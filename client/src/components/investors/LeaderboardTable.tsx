@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { InvestorRow } from '@wolfie-lists/shared';
 import { color, percentage } from '@/lib/format';
-import Avatar from '@/components/Avatar';
+import Avatar from '@/components/common/Avatar';
 
 export default function LeaderboardTable({ rows }: { rows: InvestorRow[] }) {
     if (rows.length === 0) {

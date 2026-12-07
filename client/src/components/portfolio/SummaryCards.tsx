@@ -1,6 +1,6 @@
 import type { Portfolio } from '@wolfie-lists/shared';
 import { color, money, percentage } from '@/lib/format';
-import Panel from '@/components/Panel';
+import Panel from '@/components/common/Panel';
 
 function Card({ label, children }: { label: string; children: React.ReactNode }) {
     return (

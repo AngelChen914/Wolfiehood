@@ -13,7 +13,7 @@
  */
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useSession } from '@/context/SessionContext';
-import AppHeader from '@/components/AppHeader';
+import AppHeader from '@/components/navigation/AppHeader';
 
 export default function AppLayout() {
     const { user } = useSession();

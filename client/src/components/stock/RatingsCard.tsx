@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { RATINGS, RATING_LABELS, type RatingSummary } from '@wolfie-lists/shared';
 import { money } from '@/lib/format';
-import Panel from '@/components/Panel';
+import Panel from '@/components/common/Panel';
 
 export default function RatingsCard({ symbol, ratings }: { symbol: string; ratings: RatingSummary }) {
     return (

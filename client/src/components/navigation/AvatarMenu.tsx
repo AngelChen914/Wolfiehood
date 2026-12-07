@@ -8,8 +8,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useSession } from '@/context/SessionContext';
-import Avatar from './Avatar';
-import GuestAvatar from './GuestAvatar';
+import Avatar from '../common/Avatar';
+import GuestAvatar from '../common/GuestAvatar';
 
 export default function AvatarMenu() {
     const { user, logout } = useSession();

@@ -2,7 +2,7 @@
 import { Link } from 'react-router';
 import type { MarketOverview, MoverRow } from '@wolfie-lists/shared';
 import { color, shortDate, money, percentage } from '@/lib/format';
-import Panel from '@/components/Panel'
+import Panel from '@/components/common/Panel'
 
 function Movers({ title, rows, className = '' }: { title: string; rows: MoverRow[]; className?: string }) {
     return (

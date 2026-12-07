@@ -4,9 +4,9 @@ import type { CommentDTO, CommentSort, ReplyDTO } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { useModals } from '@/context/ModalContext';
 import { useSession } from '@/context/SessionContext';
-import Panel from '@/components/Panel';
-import CommentEditor from '@/components/CommentEditor';
-import CommentItem from '@/components/CommentItem';
+import Panel from '@/components/common/Panel';
+import CommentEditor from '@/components/comments/CommentEditor';
+import CommentItem from '@/components/comments/CommentItem';
 
 export default function CommentsContainer({ target }: { target: api.CommentTarget }) {
     const { user } = useSession();

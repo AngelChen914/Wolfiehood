@@ -8,7 +8,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import type { UserDTO } from '@wolfie-lists/shared';
 import { avatarFileProblem } from '@/lib/avatarFile';
-import Avatar from './Avatar';
+import Avatar from '../common/Avatar';
 
 interface AvatarPickerProps {
     /** whose avatar is shown until a file is chosen */

@@ -3,10 +3,10 @@ import { useSearchParams } from 'react-router';
 import type { InvestorSearchResult } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
-import { FIELD_CONTROL } from '@/components/Form';
-import Panel from '@/components/Panel';
-import PageButton from '@/components/PageButton';
-import LeaderboardTable from '@/components/LeaderboardTable';
+import { FIELD_CONTROL } from '@/components/forms/Form';
+import Panel from '@/components/common/Panel';
+import PageButton from '@/components/common/PageButton';
+import LeaderboardTable from '@/components/investors/LeaderboardTable';
 
 const SORTS: [string, string][] = [
     ['return_desc', 'Total return (Hi-Lo)'], ['return_asc', 'Total return (Lo-Hi)'],

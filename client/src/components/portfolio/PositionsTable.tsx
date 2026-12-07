@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { Position } from '@wolfie-lists/shared';
 import { color, money, percentage } from '@/lib/format';
-import Panel from '@/components/Panel';
+import Panel from '@/components/common/Panel';
 
 export default function PositionsTable({ positions, onSell }: { positions: Position[]; onSell: (position: Position) => void }) {
     const head = 'px-2 py-2 text-[0.8rem] font-semibold';

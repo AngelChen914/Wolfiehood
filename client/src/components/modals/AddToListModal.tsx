@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { RATINGS, RATING_LABELS, type DraftSummary, type Rating } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { useModals, type AddToListModalRequest } from '@/context/ModalContext';
-import { FIELD_CONTROL } from '@/components/Form';
+import { FIELD_CONTROL } from '@/components/forms/Form';
 import Modal from './Modal';
 
 export default function AddToListModal() {

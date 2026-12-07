@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import * as api from '@/lib/api';
 import { money } from '@/lib/format';
 import { useModals, type TradeModalRequest } from '@/context/ModalContext';
-import { FIELD_CONTROL } from '@/components/Form';
+import { FIELD_CONTROL } from '@/components/forms/Form';
 import Modal from './Modal';
 
 type Side = 'buy' | 'sell';

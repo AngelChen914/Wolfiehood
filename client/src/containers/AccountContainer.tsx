@@ -10,8 +10,8 @@ import { useLocation, useNavigate } from 'react-router';
 import { validatePassword, validateUserName, MIN_PASSWORD_LENGTH } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { useSession, useUser } from '@/context/SessionContext';
-import AvatarPicker from '@/components/AvatarPicker';
-import Form from '@/components/Form';
+import AvatarPicker from '@/components/forms/AvatarPicker';
+import Form from '@/components/forms/Form';
 
 type FieldName = 'userName' | 'currentPassword' | 'newPassword' | 'confirm';
 
