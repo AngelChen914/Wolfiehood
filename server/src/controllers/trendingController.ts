@@ -1,19 +1,9 @@
 import type { Request, Response } from 'express';
-import type { TrendingResponse } from '@wolfie-lists/shared';
+import { toTrendingJSON, type TrendingRowQ } from '../dto/trendingDTO';
 import { query } from '../db';
 
-interface TrendingQueryRow {
-    symbol: string;
-    score: number;
-    investors: number;
-    bullish: number;
-    bearish: number;
-    price: string | null;
-    dayChangePct: string | null;
-}
-
 export async function getTrending(_req: Request, res: Response) {
-    const rows = await query<TrendingQueryRow>(
+    const rows = await query<TrendingRowQ>(
         `WITH opinions AS (
             SELECT DISTINCT ON (l.owner_id, i.stock) i.stock, i.rating
             FROM recommendation_items i
@@ -36,18 +26,5 @@ export async function getTrending(_req: Request, res: Response) {
 
     const [latest] = await query<{ asOf: string | null }>(`SELECT max(recent_date)::text AS "asOf" FROM stats`);
 
-    const body: TrendingResponse = {
-        asOf: latest?.asOf ?? null,
-        items: rows.map((row, index) => ({
-            rank: index + 1,
-            symbol: row.symbol,
-            score: row.score,
-            investors: row.investors,
-            bullish: row.bullish,
-            bearish: row.bearish,
-            price: row.price === null ? null : Number(row.price),
-            dayChangePct: row.dayChangePct === null ? null : Number(row.dayChangePct)
-        }))
-    };
-    res.json(body);
+    res.json(toTrendingJSON(rows, latest?.asOf ?? null));
 }

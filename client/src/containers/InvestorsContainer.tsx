@@ -64,7 +64,10 @@ export default function InvestorsContainer() {
     return (
         <div className="flex flex-col gap-4">
             <title>Investors · Wolfiehood</title>
-            <Panel title="Find Investors">
+            <div className="flex items-baseline justify-between">
+                <h1 className="text-[1.5rem] font-bold">Find Investors</h1>
+            </div>
+            <Panel>
                 <form onSubmit={search} className="flex flex-wrap items-center gap-2">
                     <input aria-label="User name" placeholder="Enter username" value={text} onChange={(e) => setText(e.target.value)} className={`${control} min-w-[14rem] flex-1`} />
                     <button type="submit" className={`${button} bg-sbu-red text-sbu-white hover:bg-sbu-red-dark`}>Search</button>
