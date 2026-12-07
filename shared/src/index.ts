@@ -151,6 +151,31 @@ export interface RecommendationListDTO extends Omit<RecommendationListMetadata, 
     items: RecommendationItemDTO[];
 }
 
+// editing lists
+
+export interface ListItemInput {
+    symbol: string;
+    rating: RatingValue;
+    targetPrice: number | null;
+    note: string | null;
+}
+
+export interface ListSaveRequest {
+    description: string;
+    items: ListItemInput[];
+    publish: boolean;
+}
+
+export interface NewListRequest {
+    symbol?: string;
+    rating?: RatingValue;
+}
+
+export interface AddItemRequest {
+    symbol: string;
+    rating: RatingValue;
+}
+
 /** every error the server sends has this body */
 export interface ErrorBody {
     error: string;
