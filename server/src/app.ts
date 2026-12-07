@@ -31,6 +31,7 @@ import userRoutes from './routes/userRoutes';
 import stockRoutes from './routes/marketRoutes';
 import trendingRoutes from './routes/trendingRoutes';
 import portfolioRoutes from './routes/portfolioRoutes';
+import commentRoutes from './routes/commentRoutes';
 import investorRoutes from './routes/investorRoutes';
 import { requestLogger } from './middleware/requestLogger';
 import { errorHandler, notFound } from './middleware/errorHandlers';
@@ -55,6 +56,7 @@ export function createApp({ logRequests = true } = {}) {
     app.use('/api/trending', trendingRoutes);
     app.use('/api', portfolioRoutes);
     app.use('/api/lists', optionalAuthenticate, recommendationListRoutes);
+    app.use('/api', commentRoutes);
     app.use('/api/investors', investorRoutes);
 
     app.use(notFound);
