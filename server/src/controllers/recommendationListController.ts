@@ -72,6 +72,7 @@ function escapeLike(text: string): string {
 export async function getRecommendationLists(req: Request, res: Response<RecommendationListPage>) {
     const userId = req.userId ?? null;
     const ownerId = String(req.query.ownerId ?? '').trim();
+    const owner = String(req.query.owner ?? '').trim();
     const symbol = String(req.query.symbol ?? '').trim().toUpperCase();
     const sort = String(req.query.sort ?? 'date_desc');
 
@@ -81,10 +82,21 @@ export async function getRecommendationLists(req: Request, res: Response<Recomme
     const orderBy = SORTS[sort] ?? SORTS.date_desc;
 
     const values: unknown[] = [userId];
-    const filters: string[] = [ownerId === '' && symbol === '' ? `(CASE WHEN $1::uuid IS NULL THEN rl.published_at IS NOT NULL ELSE rl.owner_id = $1::uuid END)` : `(rl.published_at IS NOT NULL OR rl.owner_id = $1::uuid)`];
+    const mine = owner === '' && ownerId === '' && symbol === '';
+    const filters: string[] = [mine ? `(CASE WHEN $1::uuid IS NULL THEN rl.published_at IS NOT NULL ELSE rl.owner_id = $1::uuid END)` : `(rl.published_at IS NOT NULL OR rl.owner_id = $1::uuid)`];
+
+    if (ownerId !== '' && !isUuid(ownerId)) {
+        res.json({ items: [], total: 0, page, pageSize: 10 });
+        return;
+    }
 
     if (ownerId !== '') {
-        values.push(`%${escapeLike(ownerId)}%`);
+        values.push(ownerId);
+        filters.push(`rl.owner_id = $${values.length}::uuid AND rl.published_at IS NOT NULL`);
+    }
+
+    if (owner !== '') {
+        values.push(`%${escapeLike(owner)}%`);
         filters.push(`u.username ILIKE $${values.length}`);
     }
 
