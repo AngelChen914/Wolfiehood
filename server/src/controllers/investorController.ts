@@ -69,8 +69,7 @@ export async function getInvestor(req: Request, res: Response<InvestorProfile>) 
                 FROM positions p JOIN stocks s ON s.symbol = p.symbol LEFT JOIN stats t ON t.symbol = p.symbol
                 WHERE p.owner_id = $1
                 ORDER BY p.shares * COALESCE(t.stock_close, 0) DESC, p.symbol`,
-                [id])
-            : null;
+                [id]) : null;
 
         res.json(toInvestorProfileJSON(r, holdings, viewerId));
 }
