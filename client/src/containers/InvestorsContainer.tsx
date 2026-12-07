@@ -59,7 +59,7 @@ export default function InvestorsContainer() {
 
     const control = `${FIELD_CONTROL} py-1 text-[0.9rem]`;
     const button = 'rounded-control px-5 py-2 text-[0.8rem] font-semibold';
-    const searching = params.get('q') !== null;
+    const searching = params.get('query') !== null;
 
     return (
         <div className="flex flex-col gap-4">

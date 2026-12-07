@@ -276,6 +276,18 @@ export interface InvestorSearchResult {
     viewerRank?: number | null;
 }
 
+// investor sorting
+export const INVESTOR_SORTS = [
+    'return_desc',
+    'return_asc',
+    'lists_desc',
+    'lists_asc',
+    'name_asc',
+    'name_desc'
+] as const;
+
+export type InvestorSort = (typeof INVESTOR_SORTS)[number];
+
 // Investor
 export type Holding = Position;
 
@@ -396,12 +408,6 @@ export interface StockDetail {
     fundamentals: Fundamentals | null;
     ratings: RatingSummary;
     commentCount: number;
-}
-
-export interface UserSummary {
-    id: string;
-    userName: string;
-    avatarUrl: string | null;
 }
 
 export interface ListSummary {
