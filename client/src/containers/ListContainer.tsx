@@ -6,6 +6,7 @@ import { useModals } from '@/context/ModalContext';
 import { useSession } from '@/context/SessionContext';
 import Avatar from '@/components/common/Avatar';
 import ItemsTable from '@/components/lists/ItemsTable';
+import CommentsContainer from '@/containers/CommentsContainer';
 
 const dateTime = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 const dateOnly = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(iso));
@@ -100,40 +101,43 @@ export default function ListContainer() {
     }
 
     return (
-        <section aria-label="List" className="rounded-card bg-sbu-white p-5 shadow-card">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 id="list-title" className="m-0 text-[1.125rem] font-bold">
-                        {isDraft ? 'Draft' : dateTime(list.publishedAt!)}
-                    </h2>
-                    <div className="mt-1 flex items-center gap-2 text-[0.8rem]">
-                        <Avatar user={{ email: list.owner, avatarUrl: list.ownerAvatarUrl }} size={1.25} />
-                        <span id="list-owner" className="font-semibold">{list.owner}</span>
-                        <span className="text-grey-500">· updated {dateOnly(list.updatedAt)}</span>
+        <div className="flex flex-col gap-5">
+            <section aria-label="List" className="rounded-card bg-sbu-white p-5 shadow-card">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 id="list-title" className="m-0 text-[1.125rem] font-bold">
+                            {isDraft ? 'Draft' : dateTime(list.publishedAt!)}
+                        </h2>
+                        <div className="mt-1 flex items-center gap-2 text-[0.8rem]">
+                            <Avatar user={{ email: list.owner, avatarUrl: list.ownerAvatarUrl }} size={1.25} />
+                            <span id="list-owner" className="font-semibold">{list.owner}</span>
+                            <span className="text-grey-500">· updated {dateOnly(list.updatedAt)}</span>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                        {loggedIn && !isDraft ? (
+                            <button id="like-list-button" type="button" disabled={liking} onClick={() => toggleLike(list)} aria-pressed={list.likedByMe} className={`${BUTTON} ${list.likedByMe ? 'border-sbu-red text-sbu-red' : ''}`}>
+                                {list.likedByMe ? 'Liked' : 'Like'} ({list.likeCount})
+                            </button>
+                        ) : (
+                            <span id="list-like-count" className="self-center text-[0.8rem] text-grey-500">
+                                {list.likeCount} {list.likeCount === 1 ? 'like' : 'likes'}
+                            </span>
+                        )}
+                        {loggedIn && !isDraft && (<button id="copy-list-button" type="button" onClick={() => copyList(list)} className={BUTTON}>Copy</button>)}
+                        {list.isMine && isDraft && (<button id="edit-list-button" type="button" onClick={() => editList(list)} className={PRIMARY}>Edit</button>)}
+                        {list.isMine && (<button id="delete-list-button" type="button" onClick={() => deleteList(list)} className={BUTTON}>Delete</button>)}
                     </div>
                 </div>
 
-                <div className="flex gap-2">
-                    {loggedIn && !isDraft ? (
-                        <button id="like-list-button" type="button" disabled={liking} onClick={() => toggleLike(list)} aria-pressed={list.likedByMe} className={`${BUTTON} ${list.likedByMe ? 'border-sbu-red text-sbu-red' : ''}`}>
-                            {list.likedByMe ? 'Liked' : 'Like'} ({list.likeCount})
-                        </button>
-                    ) : (
-                        <span id="list-like-count" className="self-center text-[0.8rem] text-grey-500">
-                            {list.likeCount} {list.likeCount === 1 ? 'like' : 'likes'}
-                        </span>
-                    )}
-                    {loggedIn && !isDraft && (<button id="copy-list-button" type="button" onClick={() => copyList(list)} className={BUTTON}>Copy</button>)}
-                    {list.isMine && isDraft && (<button id="edit-list-button" type="button" onClick={() => editList(list)} className={PRIMARY}>Edit</button>)}
-                    {list.isMine && (<button id="delete-list-button" type="button" onClick={() => deleteList(list)} className={BUTTON}>Delete</button>)}
-                </div>
-            </div>
+                <p id="list-description" className="mb-3 mt-3 text-[0.875rem] text-grey-700">
+                    {list.description || 'No description provided.'}
+                </p>
 
-            <p id="list-description" className="mb-3 mt-3 text-[0.875rem] text-grey-700">
-                {list.description || 'No description provided.'}
-            </p>
-
-            <ItemsTable items={list.items} />
-        </section>
+                <ItemsTable items={list.items} />
+            </section>
+            {!isDraft && <CommentsContainer target={{ kind: 'list', listId: list.id }} />}
+        </div>
     );
 }

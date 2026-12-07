@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
-import type { InvestorProfile, ListSummary } from '@wolfie-lists/shared';
+import { Link, useNavigate, useParams } from 'react-router';
+import type { InvestorProfile, RecommendationListPage } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { color, money, percentage } from '@/lib/format';
 import Panel from '@/components/common/Panel';
 import Avatar from '@/components/common/Avatar';
 import HoldingsTable from '@/components/investors/HoldingsTable';
-import ListSummaryGrid from '@/components/lists/ListSummaryGrid';
+import ListCard from '@/components/lists/ListCard';
 
 export default function InvestorContainer() {
     const { id = '' } = useParams();
+    const navigate = useNavigate();
     const [profile, setProfile] = useState<InvestorProfile | null>(null);
-    const [lists, setLists] = useState<ListSummary[] | null>(null);
+    const [lists, setLists] = useState<RecommendationListPage['items'] | null>(null);
+    const [listsError, setListsError] = useState<string | null>(null);
     const [error, setError] = useState<api.ApiError | null>(null);
 
     useEffect(() => {
         let ignore = false;
         setProfile(null);
         setLists(null);
+        setListsError(null);
         setError(null);
 
         api.getInvestor(id).then((r) => { if (!ignore) setProfile(r); }).catch((e: unknown) => {
@@ -25,7 +28,11 @@ export default function InvestorContainer() {
             setError(e instanceof api.ApiError ? e : new api.ApiError(e instanceof Error ? e.message : 'Something went wrong.'));
         });
 
-        api.searchLists(`ownerId=${encodeURIComponent(id)}&sort=date_desc`).then((r) => { if (!ignore) setLists(r.items.filter((l) => l.publishedAt !== null)); }).catch(() => { if (!ignore) setLists([]); });
+        api.getRecommendationLists(`ownerId=${encodeURIComponent(id)}&sort=date_desc`).then((r) => { if (!ignore) setLists(r.items); }).catch((e: unknown) => {
+            if (ignore) return;
+            setLists([]);
+            setListsError(e instanceof Error ? e.message : 'The lists could not be loaded.');
+        });
         return () => { ignore = true; };
     }, [id]);
 
@@ -69,9 +76,14 @@ export default function InvestorContainer() {
 
             <section aria-label="Public Lists">
                 <h2 className="mb-2 mt-0 text-[1rem] font-bold">Public Lists</h2>
-                {lists === null ? <p className="text-grey-500">Loading lists</p> : <ListSummaryGrid lists={lists} empty="This investor has not published any lists yet." />}
+                {lists === null ? <p className="text-grey-500">Loading lists</p> : listsError !== null ? <p role="alert" className="text-sbu-red">{listsError}</p>
+                : lists.length === 0 ? <p className="text-grey-500">This investor has not published any lists yet.</p>
+                : (
+                    <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
+                        {lists.map((list) => <ListCard key={list.id} list={list} onOpen={() => navigate(`/lists/${list.id}`)} />)}
+                    </ul>
+                )}
             </section>
         </div>
     );
 }
-
