@@ -13,7 +13,7 @@
  * so these relative URLs work unchanged, and the browser sends the login
  * cookie along with each one by itself.
  */
-import type { ErrorBody, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListDTO, RecommendationListPage, Portfolio, TradeRecord, TradePage, TradeRequest, TradeResult, ListSearchResult, InvestorProfile, DraftSummary, ListSummary, LikeState, CommentDTO, CommentPage, CommentSort, Rating, ReplyDTO, StockDetail, Holding, } from '@wolfie-lists/shared';
+import type { ErrorBody, StockPage, UserDTO, MarketOverview, TrendingResponse, InvestorRow, InvestorSearchResult, RecommendationListDTO, RecommendationListPage, Portfolio, TradeRecord, TradePage, TradeRequest, TradeResult, ListSearchResult, InvestorProfile, DraftSummary, ListSummary, LikeState, CommentDTO, CommentPage, CommentSort, Rating, ReplyDTO, StockDetail, Holding, SaveListRequest, } from '@wolfie-lists/shared';
 
 /** thrown for anything that goes wrong talking to the server */
 export class ApiError extends Error {
@@ -151,6 +151,10 @@ export const unlikeComment = (id: string) => request<LikeState>('DELETE', `/api/
 
 export const listUserDrafts = (symbol?: string) => request<DraftSummary[]>('GET', `/api/users/self/drafts${symbol ? `?symbol=${encodeURIComponent(symbol)}` : ''}`);
 
-export const createDraft = (symbol: string, rating: Rating) => request<ListSummary>('POST', '/api/lists', { symbol, rating });
-
-export const addListItem = (listId: string, symbol: string, rating: Rating) => request<ListSummary>('POST', `/api/lists/${listId}/items`, { symbol, rating });
+export const createDraft = (symbol?: string, rating?: Rating) => request<RecommendationListDTO>('POST', '/api/lists', symbol !== undefined ? { symbol, rating } : {});
+export const addListItem = (listId: string, symbol: string, rating: Rating) => request<RecommendationListDTO>('POST', `/api/lists/${listId}/items`, { symbol, rating });
+export const saveRecommendationList = (id: string, body: SaveListRequest) => request<RecommendationListDTO>('PUT', `/api/lists/${id}`, body);
+export const likeRecommendationList = (id: string) => request<LikeState>('PUT', `/api/lists/${id}/like`);
+export const unlikeRecommendationList = (id: string) => request<LikeState>('DELETE', `/api/lists/${id}/like`);
+export const deleteRecommendationList = (id: string) => request<null>('DELETE', `/api/lists/${id}`);
+export const duplicateRecommendationList = (id: string) => request<{ id: string }>('POST', `/api/lists/${id}/duplicate`);

@@ -2,6 +2,7 @@ import { useEffect, useState, type SyntheticEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { RecommendationListPage } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
+import { useModals } from '@/context/ModalContext';
 import { useSession } from '@/context/SessionContext';
 import { FIELD_CONTROL } from '@/components/forms/Form';
 import PageButton from '@/components/common/PageButton';
@@ -22,12 +23,15 @@ const SORTS: Array<[value: string, label: string]> = [
 
 export default function ListsContainer() {
     const { user } = useSession();
+    const { openEditListModal, inform } = useModals();
     const navigate = useNavigate();
     const [params, setParams] = useSearchParams();
     const [owner, setOwner] = useState(params.get('owner') ?? '');
     const [symbol, setSymbol] = useState(params.get('symbol') ?? '');
     const [result, setResult] = useState<RecommendationListPage | null>(null);
     const [problem, setProblem] = useState<string | null>(null);
+    const [creating, setCreating] = useState(false);
+    const [version, setVersion] = useState(0);
     const sort = params.get('sort') ?? 'date_desc';
     const hasCriteria = params.has('owner') || params.has('symbol');
     const query = params.toString();
@@ -40,7 +44,7 @@ export default function ListsContainer() {
             if (current) setProblem(error instanceof Error ? error.message : 'The lists could not be loaded.');
         });
         return () => { current = false; };
-    }, [query, userId]);
+    }, [query, userId, version]);
 
     function search(event: SyntheticEvent) {
         event.preventDefault();
@@ -70,6 +74,20 @@ export default function ListsContainer() {
         setParams(next);
     }
 
+    async function createList() {
+        if (creating) return;
+        setCreating(true);
+        try {
+            const draft = await api.createDraft();
+            setVersion((v) => v + 1);
+            openEditListModal({ list: draft, onSaved: () => setVersion((v) => v + 1) });
+        } catch (error) {
+            inform({ title: 'Could Not Create the List', message: error instanceof Error ? error.message : 'The list could not be created.' });
+        } finally {
+            setCreating(false);
+        }
+    }
+
     const heading = user !== null && !hasCriteria ? 'My Recommendation Lists' : 'Recommendation Lists';
     const control = `${FIELD_CONTROL} w-auto py-1.5 text-[0.9rem]`;
     const input = `${FIELD_CONTROL} min-w-35 flex-1 py-1 text-[0.9rem]`;
@@ -87,8 +105,9 @@ export default function ListsContainer() {
                     </label>
 
                     {user !== null && (
-                        <button id="create-list-button" type="button" disabled title="Creating a list is not built yet." className="rounded-control bg-sbu-red px-4 py-2 text-[0.8rem] font-semibold text-sbu-white opacity-60">
-                            Create List
+                        <button id="create-list-button" type="button" onClick={createList} disabled={creating}
+                                className="cursor-pointer rounded-control bg-sbu-red px-4 py-2 text-[0.8rem] font-semibold text-sbu-white hover:bg-sbu-red-dark disabled:cursor-default disabled:opacity-60">
+                            {creating ? 'Creating' : 'Create List'}
                         </button>
                     )}
                 </div>

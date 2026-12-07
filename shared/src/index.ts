@@ -25,6 +25,10 @@ export const MAX_AVATAR_BYTES = 1024 * 1024;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export const MAX_LIST_DESCRIPTION = 500;
+export const MAX_NOTE_LENGTH = 200;
+export const MAX_LIST_ITEMS = 100;
+
 export function lowercaseEmail(email: string): string {
     return email.trim().toLowerCase();
 }
@@ -436,3 +440,15 @@ export interface DraftSummary {
     containsSymbol: boolean;
 }
 
+export interface SaveListItem {
+    symbol: string;
+    rating: Rating;
+    targetPrice: number | null;
+    note: string | null;
+}
+ 
+export interface SaveListRequest {
+    description: string;
+    items: SaveListItem[];
+    publish: boolean;
+}

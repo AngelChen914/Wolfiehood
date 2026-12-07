@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import type { RecommendationListDTO } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
+import { useModals } from '@/context/ModalContext';
 import { useSession } from '@/context/SessionContext';
 import Avatar from '@/components/common/Avatar';
 import ItemsTable from '@/components/lists/ItemsTable';
@@ -10,14 +11,16 @@ const dateTime = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 
 const dateOnly = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(iso));
 const BUTTON = `cursor-pointer rounded-control border border-grey-300 bg-sbu-white px-3 py-1.5 text-[0.8rem] font-semibold hover:bg-grey-100 disabled:cursor-default disabled:opacity-60`;
 const PRIMARY = `cursor-pointer rounded-control bg-sbu-red px-3 py-1.5 text-[0.8rem] font-semibold text-sbu-white hover:bg-sbu-red-dark disabled:cursor-default disabled:opacity-60`;
-const SOON = 'Not built yet.';
 
 export default function ListContainer() {
     const { id = '' } = useParams();
+    const navigate = useNavigate();
     const { user } = useSession();
+    const { openEditListModal, askConfirm, inform } = useModals();
     const userId = user?.id ?? null;
     const [list, setList] = useState<RecommendationListDTO | null>(null);
     const [problem, setProblem] = useState<string | null>(null);
+    const [liking, setLiking] = useState(false);
 
     useEffect(() => {
         let current = true;
@@ -45,6 +48,57 @@ export default function ListContainer() {
     const isDraft = list.publishedAt === null;
     const loggedIn = user !== null;
 
+    function editList(current: RecommendationListDTO) {
+        openEditListModal({ list: current, onSaved: (saved) => setList(saved) });
+    }
+
+    async function toggleLike(current: RecommendationListDTO) {
+        if (liking) return;
+        setLiking(true);
+        try {
+            const state = current.likedByMe ? await api.unlikeRecommendationList(current.id) : await api.likeRecommendationList(current.id);
+            setList((shown) => (shown === null ? shown : { ...shown, likedByMe: state.liked, likeCount: state.likeCount }));
+        } catch (error) {
+            inform({ title: 'The Like Was Not Saved', message: error instanceof Error ? error.message : 'The like could not be saved.' });
+        } finally {
+            setLiking(false);
+        }
+    }
+
+    function deleteList(current: RecommendationListDTO) {
+        const what = current.publishedAt === null ? 'this draft' : `the list published ${dateTime(current.publishedAt)}`;
+        askConfirm({
+            title: 'Delete List?',
+            message: `Are you sure you want to permanently delete ${what}? Its comments and likes are deleted too. Copies of this list are not affected.`,
+            acceptLabel: 'Delete List',
+            onAccept: () => {
+                api.deleteRecommendationList(current.id).then(() => navigate('/lists', { replace: true })).catch((error: Error) => inform({ title: 'Could Not Delete the List', message: error.message }));
+            }
+        });
+    }
+
+    async function copyList(current: RecommendationListDTO) {
+        try {
+            const copy = await api.duplicateRecommendationList(current.id);
+            const newList = await api.getRecommendationList(copy.id);
+
+            openEditListModal({
+                list: newList,
+                onSaved: (saved) => {
+                    setList(saved);
+                    navigate(`/lists/${saved.id}`, { replace: true });
+                }
+            });
+
+            navigate(`/lists/${copy.id}`);
+        } catch (error) {
+            inform({
+                title: 'Could Not Copy the List',
+                message: error instanceof Error ? error.message : 'The list could not be copied.'
+            });
+        }
+    }
+
     return (
         <section aria-label="List" className="rounded-card bg-sbu-white p-5 shadow-card">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -60,13 +114,18 @@ export default function ListContainer() {
                 </div>
 
                 <div className="flex gap-2">
-                    {loggedIn ? <button id="like-list-button" type="button" disabled title={SOON} aria-pressed={list.likedByMe} className={BUTTON}>Like ({list.likeCount})</button>
-                        : <span id="list-like-count" className="self-center text-[0.8rem] text-grey-500">
-                              {list.likeCount} {list.likeCount === 1 ? 'like' : 'likes'}
-                          </span>}
-                    {loggedIn && !isDraft && (<button id="copy-list-button" type="button" disabled title={SOON} className={BUTTON}>Copy</button>)}
-                    {list.isMine && isDraft && (<button id="edit-list-button" type="button" disabled title={SOON} className={PRIMARY}>Edit</button>)}
-                    {list.isMine && (<button id="delete-list-button" type="button" disabled title={SOON} className={BUTTON}>Delete</button>)}
+                    {loggedIn && !isDraft ? (
+                        <button id="like-list-button" type="button" disabled={liking} onClick={() => toggleLike(list)} aria-pressed={list.likedByMe} className={`${BUTTON} ${list.likedByMe ? 'border-sbu-red text-sbu-red' : ''}`}>
+                            {list.likedByMe ? 'Liked' : 'Like'} ({list.likeCount})
+                        </button>
+                    ) : (
+                        <span id="list-like-count" className="self-center text-[0.8rem] text-grey-500">
+                            {list.likeCount} {list.likeCount === 1 ? 'like' : 'likes'}
+                        </span>
+                    )}
+                    {loggedIn && !isDraft && (<button id="copy-list-button" type="button" onClick={() => copyList(list)} className={BUTTON}>Copy</button>)}
+                    {list.isMine && isDraft && (<button id="edit-list-button" type="button" onClick={() => editList(list)} className={PRIMARY}>Edit</button>)}
+                    {list.isMine && (<button id="delete-list-button" type="button" onClick={() => deleteList(list)} className={BUTTON}>Delete</button>)}
                 </div>
             </div>
 

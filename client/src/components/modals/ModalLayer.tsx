@@ -12,9 +12,7 @@ import ConfirmModal from './ConfirmModal';
 import ItemModal from './ItemModal';
 import TradeModal from './TradeModal';
 import AddToListModal from './AddToListModal';
-// import EditListModal from './EditListModal';
-
-// todo: add editListModal
+import EditListModal from './EditListModal';
 
 /** the two modals that can be shown from any page */
 export default function ModalLayer() {
@@ -22,7 +20,7 @@ export default function ModalLayer() {
         <>
             <TradeModal />
             <AddToListModal />
-            {/* <EditListModal /> */}
+            <EditListModal />
             <ConfirmModal />
             <AlertModal />
         </>

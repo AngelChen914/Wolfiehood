@@ -44,10 +44,11 @@ interface ModalProps {
     onCancel: () => void;
     initialFocusRef?: RefObject<HTMLElement | null>;
     children: ReactNode;
+    wide?: boolean
 }
 
 function Modal({
-    name, id, role = 'dialog', described = false, small = false, onCancel, initialFocusRef, children
+    name, id, role = 'dialog', described = false, small = false, wide = false, onCancel, initialFocusRef, children
 }: ModalProps) {
     const { topModal } = useModals();
     const elementRef = useRef<HTMLDivElement>(null);
@@ -136,7 +137,7 @@ function Modal({
                 className={`modal fixed top-1/2 left-1/2 z-1000 max-h-[calc(100vh-2rem)]
                             -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-modal
                             bg-sbu-white shadow-modal
-                            ${small ? 'w-[min(27rem,calc(100vw-2rem))]' : 'w-[min(34rem,calc(100vw-2rem))]'}`}>
+                            ${small ? 'w-[min(27rem,calc(100vw-2rem))]' : wide ? 'w-[min(60rem,calc(100vw-2rem))]' : 'w-[min(27rem,calc(100vw-2rem))]'}`}>
                 {children}
             </div>
         </ModalIdContext.Provider>,

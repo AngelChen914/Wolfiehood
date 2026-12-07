@@ -3,10 +3,9 @@ import type { RecommendationListPage, RatingValue, RecommendationItemDTO, Recomm
 import { query } from '../db';
 import { HttpError } from '../middleware/errorHandlers';
 import { avatarUrl } from '../dto/userDTO';
+import { isUuid } from '../rules';
 
-const PAGE_SIZE = 10;
 const NO_SUCH_LIST = 'There is no list with that id.';
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface ListRow {
     id: string;
@@ -44,6 +43,13 @@ interface ItemRow {
     note: string | null;
 }
 
+interface DraftRow {
+    id: string;
+    updated_at: Date;
+    stock_count: number;
+    contains_symbol: boolean;
+}
+
 const SORTS: Record<string, string> = {
     date_desc: 'COALESCE(rl.published_at, rl.updated_at) DESC',
     date_asc: 'COALESCE(rl.published_at, rl.updated_at) ASC',
@@ -65,20 +71,20 @@ function escapeLike(text: string): string {
 
 export async function getRecommendationLists(req: Request, res: Response<RecommendationListPage>) {
     const userId = req.userId ?? null;
-    const owner = String(req.query.owner ?? '').trim();
+    const ownerId = String(req.query.ownerId ?? '').trim();
     const symbol = String(req.query.symbol ?? '').trim().toUpperCase();
     const sort = String(req.query.sort ?? 'date_desc');
 
     const requestedPage = Number(req.query.page ?? 1);
     const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-    const offset = (page - 1) * PAGE_SIZE;
+    const offset = (page - 1) * 10;
     const orderBy = SORTS[sort] ?? SORTS.date_desc;
 
     const values: unknown[] = [userId];
-    const filters: string[] = [owner === '' && symbol === '' ? `(CASE WHEN $1::uuid IS NULL THEN rl.published_at IS NOT NULL ELSE rl.owner_id = $1::uuid END)` : `(rl.published_at IS NOT NULL OR rl.owner_id = $1::uuid)`];
+    const filters: string[] = [ownerId === '' && symbol === '' ? `(CASE WHEN $1::uuid IS NULL THEN rl.published_at IS NOT NULL ELSE rl.owner_id = $1::uuid END)` : `(rl.published_at IS NOT NULL OR rl.owner_id = $1::uuid)`];
 
-    if (owner !== '') {
-        values.push(`%${escapeLike(owner)}%`);
+    if (ownerId !== '') {
+        values.push(`%${escapeLike(ownerId)}%`);
         filters.push(`u.username ILIKE $${values.length}`);
     }
 
@@ -137,11 +143,11 @@ export async function getRecommendationLists(req: Request, res: Response<Recomme
          ) comments ON true
          WHERE ${where}
          ORDER BY ${orderBy}, rl.id
-         LIMIT ${PAGE_SIZE} OFFSET ${offset}`,
+         LIMIT ${10} OFFSET ${offset}`,
         values
     );
 
-    res.json({ items: rows, total: count.total, page, pageSize: PAGE_SIZE });
+    res.json({ items: rows, total: count.total, page, pageSize: 10 });
 }
 
 export async function getRecommendationList(req: Request, res: Response<RecommendationListDTO>) {
@@ -149,7 +155,7 @@ export async function getRecommendationList(req: Request, res: Response<Recommen
 }
 
 export async function loadList(id: string, userId: string | null): Promise<RecommendationListDTO> {
-    if (!UUID.test(id)) throw new HttpError(404, NO_SUCH_LIST);
+    if (!isUuid(id)) throw new HttpError(404, NO_SUCH_LIST);
 
     const [list] = await query<HeaderRow>(
         `SELECT rl.id, rl.owner_id, u.username, u.avatar_updated_at, rl.description,
@@ -199,4 +205,30 @@ export async function loadList(id: string, userId: string | null): Promise<Recom
         likedByMe: list.liked_by_me,
         items
     };
+}
+
+export async function listUserDrafts(req: Request, res: Response) {
+    const userId = req.userId;
+
+    if (!userId) throw new HttpError(401, 'Log in first.');
+
+    const symbol = String(req.query.symbol ?? '').trim().toUpperCase().replace(/\./g, '-');
+
+    const rows = await query<DraftRow>(
+        `SELECT rl.id, rl.updated_at, count(ri.stock)::int AS stock_count,
+            COALESCE(bool_or(replace(upper(ri.stock), '.', '-') = $2), false) AS contains_symbol
+        FROM recommendation_lists rl
+        LEFT JOIN recommendation_items ri ON ri.list_id = rl.id
+        WHERE rl.owner_id = $1 AND rl.published_at IS NULL
+        GROUP BY rl.id
+        ORDER BY rl.updated_at DESC`,
+        [userId, symbol]
+    );
+
+    res.json(rows.map((row) => ({
+        id: row.id,
+        updatedAt: row.updated_at.toISOString(),
+        stockCount: row.stock_count,
+        containsSymbol: row.contains_symbol
+    })));
 }

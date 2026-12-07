@@ -3,9 +3,9 @@ import type { CommentDTO, CommentPage, LikeState, ReplyDTO } from '@wolfie-lists
 import { HttpError } from '../middleware/errorHandlers';
 import { avatarUrl } from '../dto/userDTO';
 import { query } from '../db';
+import { isUuid } from '../rules';
 
 const NO_SUCH_COMMENT = 'There is no comment with that id.';
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function requireUser(req: Request): string {
     if (req.userId === undefined) throw new HttpError(401, 'You need to log in.');
@@ -24,7 +24,7 @@ function parseBody(raw: unknown): string {
 
 function commentId(req: Request): string {
     const id = String(req.params.id);
-    if (!UUID.test(id)) throw new HttpError(404, NO_SUCH_COMMENT);
+    if (!isUuid(id)) throw new HttpError(404, NO_SUCH_COMMENT);
     return id;
 }
 
@@ -78,7 +78,7 @@ async function findTarget(kind: 'stock' | 'list', key: string, viewerId: string 
         return { column: 'stock', value: symbol };
     }
 
-    if (!UUID.test(key)) throw new HttpError(404, "There is no list with that id.");
+    if (!isUuid(key)) throw new HttpError(404, "There is no list with that id.");
     const [list] = await query<{ owner_id: string; published_at: Date | null }>(
         'SELECT owner_id, published_at FROM recommendation_lists WHERE id = $1', [key]);
     if (list === undefined || (list.published_at === null && list.owner_id !== viewerId)) throw new HttpError(404, "There is no list with that id.");

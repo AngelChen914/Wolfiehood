@@ -7,7 +7,7 @@
  */
 import { Router } from 'express';
 import { getAvatar, getMe, updateUser } from '../controllers/userController';
-// import {listUserDrafts} from '../controllers/listController';
+import { listUserDrafts } from '../controllers/recommendationListController';
 import { authenticate } from '../middleware/authenticate';
 import { uploadAvatar } from '../middleware/uploadAvatar';
 
@@ -17,7 +17,6 @@ router.get('/:userId/avatar', getAvatar);
 
 router.get('/me', authenticate, getMe);
 router.patch('/me', authenticate, uploadAvatar, updateUser);
-// todo: need to edit listController
-// router.get('/self/drafts', authenticate, listUserDrafts);
+router.get('/self/drafts', authenticate, listUserDrafts);
 
 export default router;

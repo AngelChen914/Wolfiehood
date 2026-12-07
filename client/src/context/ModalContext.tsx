@@ -139,7 +139,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         askConfirm: (request) => show({ ...request, name: 'confirm', acceptLabel: 'Delete' }),
         closeConfirmModal: () => hide('confirm'),
 
-        inform: (request) => show({ ...request, name: 'alert', title: 'Notice', message: '' }),
+        inform: (request) => show({ ...request, name: 'alert', title: request.title ?? 'Notice', message: request.message ?? '' }),
         closeAlertModal: () => hide('alert'),
 
         openTradeModal: (request) => show({ ...request, name: 'trade' }),
