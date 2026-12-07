@@ -1,6 +1,6 @@
 import type { Fundamentals } from '@wolfie-lists/shared';
 import { big, money } from '@/lib/format';
-import Panel from '@/components/Panel';
+import Panel from '@/components/common/Panel';
  
 export default function FundamentalsCard({ fundamentals: f }: { fundamentals: Fundamentals | null }) {
     const rows: [string, string][] = [

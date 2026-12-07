@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import type { CommentDTO, ReplyDTO } from '@wolfie-lists/shared';
-import Avatar from '@/components/Avatar';
-import CommentEditor from '@/components/CommentEditor';
+import Avatar from '@/components/common/Avatar';
+import CommentEditor from '@/components/comments/CommentEditor';
 import { shortDate } from '@/lib/format';
 
 interface CommentItemProps {

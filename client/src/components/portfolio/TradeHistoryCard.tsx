@@ -2,8 +2,8 @@
 import { Link } from 'react-router';
 import type { TradePage } from '@wolfie-lists/shared';
 import { money, shortDate } from '@/lib/format';
-import Panel from '@/components/Panel';
-import PageButton from '@/components/PageButton';
+import Panel from '@/components/common/Panel';
+import PageButton from '@/components/common/PageButton';
 
 function day(timestamp: string): string {
     const date = new Date(timestamp);

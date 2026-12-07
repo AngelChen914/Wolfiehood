@@ -9,8 +9,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { MIN_PASSWORD_LENGTH, validateEmail, validatePassword, validateUserName } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
-import Form from '@/components/Form';
-import AvatarPicker from '@/components/AvatarPicker';
+import Form from '@/components/forms/Form';
+import AvatarPicker from '@/components/forms/AvatarPicker';
 
 type FieldName = 'email' | 'username' | 'password' | 'confirm';
 

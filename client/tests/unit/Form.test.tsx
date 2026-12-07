@@ -8,7 +8,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import Form from '@/components/Form';
+import Form from '@/components/forms/Form';
 
 /** a small form built the way the account forms are */
 function renderForm(onSubmit: () => Promise<void> | void) {

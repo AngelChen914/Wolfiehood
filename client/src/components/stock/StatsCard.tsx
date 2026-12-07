@@ -1,6 +1,6 @@
 import type { StockStats } from '@wolfie-lists/shared';
 import { compress, money, shortDate } from '@/lib/format';
-import Panel from '@/components/Panel';
+import Panel from '@/components/common/Panel';
 
 export default function StatsCard({ stats, asOf }: { stats: StockStats; asOf: string | null }) {
     const cap = stats.marketCap === null || stats.marketCap === undefined ? '-' : `$${compress(stats.marketCap)}`;

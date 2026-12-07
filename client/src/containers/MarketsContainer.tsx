@@ -2,9 +2,9 @@ import { useEffect, useState, type SyntheticEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import type { StockPage } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
-import { FIELD_CONTROL } from '@/components/Form';
-import PageButton from '@/components/PageButton';
-import StocksTable from '@/components/StocksTable';
+import { FIELD_CONTROL } from '@/components/forms/Form';
+import PageButton from '@/components/common/PageButton';
+import StocksTable from '@/components/market/StocksTable';
 
 
 const KEYS = ['query', 'index', 'sector', 'type', 'minPrice', 'maxPrice'] as const;

@@ -1,7 +1,7 @@
 /**
  * RegisterPage.tsx, at /register
  */
-import AuthCard from '@/components/AuthCard';
+import AuthCard from '@/components/forms/AuthCard';
 import RegisterContainer from '@/containers/RegisterContainer';
 
 export default function RegisterPage() {

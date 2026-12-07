@@ -1,4 +1,4 @@
-// Page button for market
+// Page button 
 interface PageProps {
     page: number;
     pageSize: number;

@@ -1,5 +1,5 @@
 import type { ListSummary } from '@wolfie-lists/shared';
-import ListSummaryCard from '@/components/ListSummaryCard';
+import ListSummaryCard from '@/components/lists/ListSummaryCard';
 
 
 export default function ListSummaryGrid({ lists, empty = 'No lists to show.' }: { lists: ListSummary[]; empty?: string }) {

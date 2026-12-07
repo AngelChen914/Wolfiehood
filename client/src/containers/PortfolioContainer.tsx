@@ -3,9 +3,9 @@ import { useSearchParams } from 'react-router';
 import type { Portfolio, Position, TradePage } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { money, shortDate } from '@/lib/format';
-import SummaryCards from '@/components/SummaryCards';
-import PositionsTable from '@/components/PositionsTable';
-import TradeHistory from '@/components/TradeHistoryCard';
+import SummaryCards from '@/components/portfolio/SummaryCards';
+import PositionsTable from '@/components/portfolio/PositionsTable';
+import TradeHistory from '@/components/portfolio/TradeHistoryCard';
 import { useModals } from '@/context/ModalContext';
 
 export default function PortfolioContainer() {

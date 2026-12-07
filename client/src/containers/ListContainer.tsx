@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router';
 import type { RecommendationListDTO } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
-import Avatar from '@/components/Avatar';
-import ItemsTable from '@/components/ItemsTable';
+import Avatar from '@/components/common/Avatar';
+import ItemsTable from '@/components/lists/ItemsTable';
 
 const dateTime = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 const dateOnly = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(iso));

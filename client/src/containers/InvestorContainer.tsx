@@ -3,10 +3,10 @@ import { Link, useParams } from 'react-router';
 import type { InvestorProfile, ListSummary } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { color, money, percentage } from '@/lib/format';
-import Panel from '@/components/Panel';
-import Avatar from '@/components/Avatar';
-import HoldingsTable from '@/components/HoldingsTable';
-import ListSummaryGrid from '@/components/ListSummaryGrid';
+import Panel from '@/components/common/Panel';
+import Avatar from '@/components/common/Avatar';
+import HoldingsTable from '@/components/investors/HoldingsTable';
+import ListSummaryGrid from '@/components/lists/ListSummaryGrid';
 
 export default function InvestorContainer() {
     const { id = '' } = useParams();

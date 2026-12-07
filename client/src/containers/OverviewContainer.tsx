@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { MarketOverview } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
-import OverviewView from '@/components/OverviewView';
+import OverviewView from '@/components/market/OverviewView';
 
 export default function OverviewContainer() {
     const [overview, setOverview] = useState<MarketOverview | null>(null);

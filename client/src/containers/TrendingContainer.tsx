@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { TrendingResponse } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { shortDate } from '@/lib/format';
-import TrendingTable from '@/components/TrendingTable';
+import TrendingTable from '@/components/market/TrendingTable';
 
 export default function TrendingContainer() {
     const [data, setData] = useState<TrendingResponse | null>(null);

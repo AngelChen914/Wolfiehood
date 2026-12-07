@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import * as api from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
-import Form from '@/components/Form';
+import Form from '@/components/forms/Form';
 
 export default function LoginContainer() {
     const navigate = useNavigate();

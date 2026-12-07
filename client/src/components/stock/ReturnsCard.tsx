@@ -1,6 +1,6 @@
 import type { StockReturns } from '@wolfie-lists/shared';
 import { color, percentage } from '@/lib/format';
-import Panel from '@/components/Panel';
+import Panel from '@/components/common/Panel';
 
 export default function ReturnsCard({ returns }: { returns: StockReturns }) {
     const periods: [string, number | null | undefined][] = [

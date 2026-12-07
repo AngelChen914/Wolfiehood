@@ -3,9 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router';
 import type { RecommendationListPage } from '@wolfie-lists/shared';
 import * as api from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
-import { FIELD_CONTROL } from '@/components/Form';
-import PageButton from '@/components/PageButton';
-import ListCard from '@/components/ListCard';
+import { FIELD_CONTROL } from '@/components/forms/Form';
+import PageButton from '@/components/common/PageButton';
+import ListCard from '@/components/lists/ListCard';
 
 const SORTS: Array<[value: string, label: string]> = [
     ['date_desc', 'Date (New-Old)'],

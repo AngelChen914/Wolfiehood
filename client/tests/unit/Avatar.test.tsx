@@ -5,7 +5,7 @@
  */
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import Avatar from '@/components/Avatar';
+import Avatar from '@/components/common/Avatar';
 
 describe('Avatar', () => {
     it('shows the first letter of the email when there is no picture', () => {
