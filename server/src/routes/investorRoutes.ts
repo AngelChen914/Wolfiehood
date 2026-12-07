@@ -1,10 +1,10 @@
-// import { Router } from 'express';
-// import { getInvestor, searchInvestors } from '../controllers/investorController';
+import { Router } from 'express';
+import { getInvestor, searchInvestors } from '../controllers/investorController';
+import { optionalAuthenticate } from '../middleware/authenticate';
 
-// // todo: create controllers for trending and investors
-// const router = Router();
+const router = Router();
 
-// router.get('/investors', searchInvestors);
-// router.get('/investors/:userId', getInvestor);
+router.get('/', optionalAuthenticate, searchInvestors);
+router.get('/:userId', optionalAuthenticate, getInvestor);
 
-// export default router;
+export default router;
