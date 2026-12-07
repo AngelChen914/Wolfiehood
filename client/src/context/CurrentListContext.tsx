@@ -13,7 +13,6 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { ListDTO } from '@wolfie-lists/shared';
-import * as api from '@/lib/api';
 import { useUndoRedo } from '@/hooks/useUndoRedo';
 import { useModals } from './ModalContext';
 
@@ -58,30 +57,7 @@ export function CurrentListProvider({ listId, children }: { listId: string; chil
      * A list that is not the user's own gets the same 404 as one that does not
      * exist, so both end up back on the home screen with the same message.
      */
-    useEffect(() => {
-        let ignore = false;
-        api.getList(listId)
-            .then((loaded) => {
-                if (ignore) return;
-                lastSaved.current = loaded;
-                undoRedo.reset(loaded);
-            })
-            .catch((error: Error) => {
-                if (ignore) return;
-                inform({ title: 'The List Could Not Be Opened', message: error.message });
-                navigate('/lists', { replace: true });
-            });
-        return () => { ignore = true; };
-    }, [listId]);
-
-    // save whenever the list changes
-    useEffect(() => {
-        if (list === null || list === lastSaved.current) return;
-        lastSaved.current = list;
-        api.saveList(list)
-            .catch((error: Error) => inform({ title: 'Changes Were Not Saved', message: error.message }));
-    }, [list]);
-
+    
     // a list that has loaded is never set back to null, so the updater may assume one
     const change = (updater: (list: ListDTO) => ListDTO) =>
         undoRedo.set((current) => (current === null ? current : updater(current)));

@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { ListSummary } from '@wolfie-lists/shared';
 import { shortDate } from '@/lib/format';
-import Avatar from '@/components/common/Avatar';
+import Avatar from '../common/Avatar';
 
 function dateTime(timestamp: string): string {
     const date = new Date(timestamp);
