@@ -1,4 +1,5 @@
 # Wolfiehood , project
+(based off hw4 readme structure)
 
 A simulated stock-trading and investment making application, with **user accounts**, in **TypeScript**, and on
 **PostgreSQL**. It is on a React client (Vite, now with
@@ -171,13 +172,13 @@ to the URL, they wrap every page inside them, and each page appears at their
 API, navigates, asks for confirmation. A presentational component receives
 props and draws them.
 
-*Layered MVC** (`server/src/controllsers, server/src/routes, and server/src/dto`). Routes → controllers where controllers run the backend logic and any SQL queries, then DTO maps database rows into API responses formatting we made in shared/ folder.
+**Layered MVC** (`server/src/controllsers, server/src/routes, and server/src/dto`). Routes → controllers where controllers run the backend logic and any SQL queries, then DTO maps database rows into API responses formatting we made in shared/ folder.
 
-*DTOs** (`shared/src/index.ts and server/src/dto`). DTO maps database rows into API responses formatting we made in shared/ that the client then uses to dispay information.
+**DTOs** (`shared/src/index.ts and server/src/dto`). DTO maps database rows into API responses formatting we made in shared/ that the client then uses to dispay information.
 
-*Facade** (`client/src/lib/api.ts`). The client only uses one central API to talk with the express server.
+**Facade** (`client/src/lib/api.ts`). The client only uses one central API to talk with the express server.
 
-*Facade** (`useUndoRedo`) implements and maintains up to 100 snapshots of previous, current, and future states and uses a generic hook to support different data types.
+**Memento** (`useUndoRedo`) implements and maintains up to 100 snapshots of previous, current, and future states and uses a generic hook to support different data types.
 
 **Chain of Responsibility** (`server/src/app.ts`). `requestLogger →
 express.json() → cookieParser() → /api/auth → authenticate → /api/users →
