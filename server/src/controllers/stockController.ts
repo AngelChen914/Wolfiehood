@@ -130,13 +130,13 @@ export async function getStock(req: Request, res: Response, next: NextFunction) 
         }
 
         const opinions = await query<{ rating: number; target_price: string | null }>(
-            `SELECT DISTINCT ON (l.owner_id) i.rating, i.target_price
-            FROM recommendation_items i
-            JOIN recommendation_lists l ON l.id = i.list_id
-            WHERE i.stock = $1 AND l.published_at IS NOT NULL
-            ORDER BY l.owner_id, l.published_at DESC`,
-            [row.symbol]
-        );
+        `SELECT i.rating, i.target_price
+        FROM recommendation_items i
+        JOIN recommendation_lists l ON l.id = i.list_id
+        WHERE i.stock = $1
+        AND l.published_at IS NOT NULL`,
+        [row.symbol]
+    );
         const [{ count }] = await query<{ count: number }>(
             'SELECT count(*)::int AS count FROM comments WHERE stock = $1', [row.symbol]
         );

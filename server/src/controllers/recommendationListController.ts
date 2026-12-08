@@ -17,6 +17,7 @@ interface ListRow {
     commentCount: number;
     publishedAt: string | null;
     updatedAt: string;
+    ownerId: string;
 }
 
 interface HeaderRow {
@@ -127,7 +128,8 @@ export async function getRecommendationLists(req: Request, res: Response<Recomme
             COALESCE(likes.like_count, 0)::int AS "likeCount",
             COALESCE(comments.comment_count, 0)::int AS "commentCount",
             rl.published_at AS "publishedAt",
-            rl.updated_at AS "updatedAt"
+            rl.updated_at AS "updatedAt",
+            rl.owner_id AS "ownerId"
          FROM recommendation_lists rl
          JOIN users u ON u.id = rl.owner_id
          LEFT JOIN LATERAL (

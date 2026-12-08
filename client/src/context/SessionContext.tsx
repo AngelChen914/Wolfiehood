@@ -23,6 +23,8 @@ interface SessionContextValue {
     /** after logging in or signing up, or a change the server reports, i.e. a new avatar */
     setUser: (user: UserDTO | null) => void;
     logout: () => Promise<void>;
+    /** true once the user has chosen to log out, so the AppLayout guard sends them to the Welcome Screen */
+    loggedOut: boolean;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -44,33 +46,35 @@ export function useUser(): UserDTO {
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<UserDTO | null | undefined>(undefined);
+    const [user, setUserState] = useState<UserDTO | null | undefined>(undefined);
+    const [loggedOut, setLoggedOut] = useState(false);
     const navigate = useNavigate();
+
+    function setUser(next: UserDTO | null) {
+        if (next !== null) setLoggedOut(false);
+        setUserState(next);
+    }
 
     // ask once, when the application opens; the ignore flag is for StrictMode
     useEffect(() => {
         let ignore = false;
-        api.getMe()
-            .then((me) => { if (!ignore) setUser(me); })
-            .catch(() => { if (!ignore) setUser(null); });
+        api.getMe().then((me) => { if (!ignore) setUserState(me); }).catch(() => { if (!ignore) setUserState(null); });
         return () => { ignore = true; };
     }, []);
 
     // a login that runs out while the app is open: forget the user, and the
-    // AppLayout guard sends them back to the splash screen
     useEffect(() => {
-        api.setUnauthorizedHandler(() => setUser(null));
+        api.setUnauthorizedHandler(() => setUserState(null));
         return () => api.setUnauthorizedHandler(() => {});
     }, []);
 
     async function logout() {
-        // if the server cannot be reached there is nothing more to do, so the
-        // user leaves either way
         await api.logout().catch(() => {});
-        setUser(null);
+        setLoggedOut(true);
+        setUserState(null);
         // replace, so Back cannot return to a page that needs a login
         navigate('/', { replace: true });
     }
 
-    return <SessionContext.Provider value={{ user, setUser, logout }}>{children}</SessionContext.Provider>;
+    return <SessionContext.Provider value={{ user, setUser, logout, loggedOut }}>{children}</SessionContext.Provider>;
 }

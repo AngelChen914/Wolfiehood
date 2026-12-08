@@ -16,14 +16,16 @@ import { useSession } from '@/context/SessionContext';
 import AppHeader from '@/components/navigation/AppHeader';
 
 export default function AppLayout() {
-    const { user } = useSession();
+    const { user, loggedOut } = useSession();
     const locate = useLocation();
 
     // the server has not answered yet
     if (user === undefined) {
         return <p className="m-auto pt-[40vh] text-center text-[1.0625rem] text-grey-500">Loading…</p>;
     }
-    if (user === null) return <Navigate to="/login" replace state={{from:locate}}/>;
+    if (user === null) {
+        return loggedOut ? <Navigate to="/" replace /> : <Navigate to="/login" replace state={{ from: locate }} />; 
+    }
 
     return (
         <div id="app" className="flex h-screen flex-col">

@@ -103,6 +103,7 @@ export interface RecommendationListMetadata {
     commentCount: number;
     publishedAt: string | null;
     updatedAt: string;
+    ownerId: string;
 }
 
 export interface RecommendationListPage {

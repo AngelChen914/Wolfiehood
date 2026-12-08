@@ -110,7 +110,9 @@ export default function ListContainer() {
                         </h2>
                         <div className="mt-1 flex items-center gap-2 text-[0.8rem]">
                             <Avatar user={{ email: list.owner, avatarUrl: list.ownerAvatarUrl }} size={1.25} />
-                            <span id="list-owner" className="font-semibold">{list.owner}</span>
+                            <Link id="list-owner" to={`/investors/${list.ownerId}`} className="font-semibold text-sbu-black hover:text-sbu-red hover:underline">
+                                {list.owner}
+                            </Link>
                             <span className="text-grey-500">· updated {dateOnly(list.updatedAt)}</span>
                         </div>
                     </div>
