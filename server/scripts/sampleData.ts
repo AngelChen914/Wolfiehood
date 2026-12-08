@@ -56,7 +56,7 @@ const sinceThen = (start: number, now: number) => start + (now - start) * Math.s
 
 function uuid(): string {
     const hex = createHash('md5').update(`${seedText}:${counter++}`).digest('hex');
-    return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '1-2-3-4-$5');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 function decimal(ticks: number): string {
