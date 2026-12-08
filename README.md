@@ -138,8 +138,6 @@ client/                  the React application (Vite, React Router, TypeScript)
 tests/e2e/               end-to-end tests and configuration
 ```
 
-## The database?
-
 ## Pages
 | URL | Component | Who may see it |
 |---|---|---|
@@ -156,8 +154,6 @@ tests/e2e/               end-to-end tests and configuration
 | `/trending` | `pages/TrendingPage.tsx` | top 25 trending stocks |
 | `/account` | `pages/AccountPage.tsx` | a logged in user: change avatar, change password, change username |
 
-
-## The API?
 
 ## Design patterns
 
