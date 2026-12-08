@@ -10,6 +10,7 @@
  */
 import type { KeyboardEvent } from 'react';
 import type { RecommendationListMetadata } from '@wolfie-lists/shared';
+import { Link } from 'react-router';
 
 interface ListCardProps {
     list: RecommendationListMetadata;
@@ -45,9 +46,10 @@ export default function ListCard({ list, onOpen }: ListCardProps) {
                     {list.publishedAt === null ? 'Draft' : formatDate(list.publishedAt)}
                 </span>
 
-                <span className="text-[0.8rem] text-grey-500">
-                    @{list.owner}
-                </span>
+                <Link to={`/investors/${list.ownerId}`} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}
+                className="text-[0.8rem] text-grey-500 hover:text-sbu-red hover:underline">
+                @{list.owner}
+            </Link>
             </div>
 
             <p className="mt-3 line-clamp-3 min-h-[3.75rem] text-[0.9rem] text-grey-700">

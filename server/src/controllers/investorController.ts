@@ -13,7 +13,7 @@ const RANKED = `
         LEFT JOIN stats t ON t.symbol = p.symbol
         GROUP BY u.id),
     ranked AS (
-        SELECT eq.*, (RANK() OVER (ORDER BY is_public DESC, equity DESC))::int AS rank,
+        SELECT eq.*, (ROW_NUMBER() OVER (ORDER BY is_public DESC, equity DESC, username ASC, id ASC))::int AS rank,
             (SELECT count(*)::int FROM recommendation_lists l
             WHERE l.owner_id = eq.id AND l.published_at IS NOT NULL) AS published_lists
         FROM eq)`;
