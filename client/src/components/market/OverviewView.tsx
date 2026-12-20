@@ -44,7 +44,7 @@ export default function OverviewView({ overview: o }: { overview: MarketOverview
                 </Panel>
             ) : (
                 <>
-                    <div className="grid gap-3 md:grid-cols-3">
+                    <div className="grid gap-3 md:grid-cols-3 pt-5">
                         {o.indexes.map((i) => (
                             <Panel key={i.code}>
                                 <div className="flex justify-between font-bold">
