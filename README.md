@@ -1,9 +1,7 @@
-# Wolfiehood , project
-(based off hw4 readme structure)
+# Wolfiehood
 
 A simulated stock-trading and investment making application, with **user accounts**, in **TypeScript**, and on
-**PostgreSQL**. It is on a React client (Vite, now with
-React Router) in front of an Express API.
+**PostgreSQL**. It is on a React client (Vite, now with React Router) in front of an Express API.
 
 Wolfiehood lets users explore stocks, track market data, create investment recommendation lists, share opinions, and simulate buying and selling stocks without using real money.
 
